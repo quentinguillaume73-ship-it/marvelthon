@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11101a"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Marvelthon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Marvelthon – Road to Doomsday</title>
+<style>
+:root{color-scheme:dark;--bg:#0e0d15;--panel:#191724;--panel2:#211e30;--text:#f7f4ff;--muted:#aaa4bb;--accent:#a98aff;--line:#343044;--green:#57d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#29203e 0,#0e0d15 48%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:760px;margin:auto;padding:18px 16px 40px}.hero{padding:22px;border:1px solid #49405f;border-radius:24px;background:linear-gradient(140deg,#28203b,#15131f 70%);box-shadow:0 12px 40px #0005}
+.kicker{font-size:11px;letter-spacing:2px;color:#c7b5ff;font-weight:800}.hero h1{font-size:34px;line-height:1;margin:10px 0 4px;letter-spacing:-1px}.hero p{color:#c3bdd2;margin:8px 0 18px}.bar{height:10px;background:#3a344b;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8062d5,#c3a9ff);border-radius:99px;transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}.stat{background:#ffffff0b;padding:12px;border-radius:14px}.stat b{display:block;font-size:22px}.stat small{color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0 12px}.tab,button,select,input{font:inherit}.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:999px}.tab.active{background:#3a2c58;border-color:#9474df;color:white}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.panel h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted)}.item{display:flex;align-items:flex-start;gap:12px;padding:13px 2px;border-bottom:1px solid #302c3c}.item:last-child{border:0}.item input{accent-color:var(--accent);width:22px;height:22px;flex:0 0 auto;margin:1px 0 0}.item.done span{text-decoration:line-through;color:#8e899b}.item span{line-height:1.35}.phasehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.pill{font-size:12px;color:#d9ceff;background:#392d54;border-radius:99px;padding:5px 9px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.field{width:100%;background:#100f18;border:1px solid var(--line);border-radius:12px;color:white;padding:12px}.btn{border:0;border-radius:12px;padding:12px 14px;background:#8062d5;color:white;font-weight:700}.btn.secondary{background:#302a40;color:#eee}.btn.danger{background:#482a38;color:#ffd9e2}.log{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.log:last-child{border:0}.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 8px}.hidden{display:none!important}
+</style></head>
+<body><main>
+<header class="hero">
+<div class="kicker">TON MARATHON • UNIVERS MARVEL</div>
+<h1>MARVELTHON</h1><div style="color:#c5aaff;font-weight:800;letter-spacing:2px">ROAD TO DOOMSDAY</div>
+<p>Chaque film, chaque saison. À ton rythme.</p>
+<div class="bar"><span id="progressBar"></span></div>
+<div class="stats">
+<div class="stat"><b id="percent">0%</b><small>Progression</small></div>
+<div class="stat"><b id="finished">0</b><small>Titres terminés</small></div>
+<div class="stat"><b id="remaining">0</b><small>À regarder</small></div>
+</div></header>
+<nav class="tabs">
+<button class="tab active" data-tab="catalog">Catalogue</button><button class="tab" data-tab="session">Ma séance</button><button class="tab" data-tab="stats">Bilan</button>
+</nav>
+<section id="catalog">
+<div class="panel"><div class="phasehead"><h2>Mon marathon</h2><span class="pill" id="catalogCount"></span></div>
+<p class="muted" style="font-size:13px;margin:0">Coche un film ou une saison quand tu l'as terminé. Les titres à venir sont séparés pour ne pas fausser ton avancement actuel.</p></div>
+<div id="phases"></div>
+</section>
+<section id="session" class="hidden">
+<div class="panel"><h2>Enregistrer une séance</h2>
+<p class="muted">Ajoute le temps regardé aujourd'hui. Objectif quotidien : 3 heures.</p>
+<label class="muted" for="minutes">Minutes regardées</label><input class="field" id="minutes" type="number" min="1" max="1440" placeholder="Ex. 90">
+<div style="height:10px"></div><label class="muted" for="note">Note (facultatif)</label><input class="field" id="note" placeholder="Ex. Loki saison 1, épisodes 1 à 3">
+<div style="height:12px"></div><button class="btn" id="addSession" style="width:100%">Ajouter à mon suivi</button>
+</div><div class="panel"><div class="phasehead"><h2>Historique</h2><span class="pill" id="totalHours">0 h regardée</span></div><div id="history" class="muted">Aucune séance enregistrée.</div></div>
+</section>
+<section id="stats" class="hidden">
+<div class="panel"><h2>Ton bilan</h2><div class="stats">
+<div class="stat"><b id="watchedTime">0 h</b><small>Temps enregistré</small></div>
+<div class="stat"><b id="daysWatched">0</b><small>Jours de séance</small></div>
+<div class="stat"><b id="dailyGoal">3 h</b><small>Objectif / jour</small></div></div>
+<p class="muted" style="font-size:13px">Le temps restant exact dépend de la durée réelle des épisodes et films que tu regardes. Cette version additionne tes séances enregistrées.</p>
+<button class="btn secondary" id="export" style="width:100%">Exporter ma sauvegarde</button>
+<div style="height:8px"></div><label class="btn secondary" style="display:block;text-align:center">Importer une sauvegarde<input type="file" id="import" accept="application/json" hidden></label>
+<div style="height:12px"></div><button class="btn danger" id="reset" style="width:100%">Réinitialiser toute ma progression</button>
+</div></section>
+<div class="footer">Marvelthon est un outil personnel non officiel, sans affiliation avec Marvel ou Disney.<br>Progression enregistrée sur cet appareil.</div>
+</main>
+<script>
+const phases=[{"name": "Les origines", "items": ["Captain America: First Avenger", "Agent Carter – Saison 1", "Agent Carter – Saison 2", "Captain Marvel", "Iron Man", "Iron Man 2", "L’Incroyable Hulk", "Thor", "Avengers", "Iron Man 3", "Thor: Le Monde des ténèbres"]}, {"name": "L'expansion", "items": ["Agents of S.H.I.E.L.D. – Saison 1", "Agents of S.H.I.E.L.D. – Saison 2", "Agents of S.H.I.E.L.D. – Saison 3", "Agents of S.H.I.E.L.D. – Saison 4", "Agents of S.H.I.E.L.D. – Saison 5", "Agents of S.H.I.E.L.D. – Saison 6", "Agents of S.H.I.E.L.D. – Saison 7", "Captain America: Le Soldat de l’hiver", "Les Gardiens de la Galaxie", "Les Gardiens de la Galaxie Vol. 2", "I Am Groot – Saison 1", "I Am Groot – Saison 2", "Avengers: L’Ère d’Ultron", "Ant-Man"]}, {"name": "Civil War et Infinity Saga", "items": ["Daredevil – Saison 1", "Daredevil – Saison 2", "Daredevil – Saison 3", "Jessica Jones – Saison 1", "Jessica Jones – Saison 2", "Jessica Jones – Saison 3", "Captain America: Civil War", "Black Widow", "Black Panther", "Spider-Man: Homecoming", "Luke Cage – Saison 1", "Luke Cage – Saison 2", "Doctor Strange", "Iron Fist – Saison 1", "Iron Fist – Saison 2", "The Defenders", "The Punisher – Saison 1", "The Punisher – Saison 2", "Thor: Ragnarok", "Ant-Man et la Guêpe", "Avengers: Infinity War", "Avengers: Endgame"]}, {"name": "Le multivers – Phase 4", "items": ["Loki – Saison 1", "Loki – Saison 2", "What If...? – Saison 1", "What If...? – Saison 2", "What If...? – Saison 3", "WandaVision", "Shang-Chi", "Falcon et le Soldat de l’hiver", "Spider-Man: Far From Home", "Les Éternels", "Spider-Man: No Way Home", "Doctor Strange in the Multiverse of Madness", "Hawkeye", "Moon Knight", "Black Panther: Wakanda Forever", "Echo", "She-Hulk", "Ms. Marvel", "Thor: Love and Thunder", "Werewolf by Night", "Les Gardiens de la Galaxie : Joyeuses Fêtes"]}, {"name": "Saga du multivers – Phase 5", "items": ["Ant-Man et la Guêpe: Quantumania", "Les Gardiens de la Galaxie Vol. 3", "Secret Invasion", "The Marvels", "Agatha All Along", "Deadpool & Wolverine", "Captain America: Brave New World", "Thunderbolts*", "Ironheart", "Daredevil: Born Again – Saison 1", "Eyes of Wakanda", "Marvel Zombies", "Wonder Man"]}, {"name": "À venir / à vérifier", "items": ["The Fantastic Four: First Steps", "Daredevil: Born Again – Saison 2", "VisionQuest", "Spider-Man: Brand New Day", "Avengers: Doomsday"]}];
+const KEY='marvelthon-v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"done":[],"sessions":[]}');
+const all=phases.flatMap(p=>p.items);
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const count=state.done.length, pct=Math.round(count/all.length*100);
+ document.getElementById('percent').textContent=pct+'%';
+ document.getElementById('finished').textContent=count;
+ document.getElementById('remaining').textContent=all.length-count;
+ document.getElementById('progressBar').style.width=pct+'%';
+ document.getElementById('catalogCount').textContent=count+'/'+all.length;
+ document.getElementById('phases').innerHTML=phases.map((p,i)=>{
+ const done=p.items.filter(x=>state.done.includes(x)).length;
+ return `<div class="panel"><div class="phasehead"><h2>${i+1}. ${safe(p.name)}</h2><span class="pill">${done}/${p.items.length}</span></div>${p.items.map(x=>`<label class="item ${state.done.includes(x)?'done':''}"><input type="checkbox" data-item="${safe(x)}" ${state.done.includes(x)?'checked':''}><span>${safe(x)}</span></label>`).join('')}</div>`;
+ }).join('');
+ document.querySelectorAll('[data-item]').forEach(el=>el.addEventListener('change',()=>{let x=el.dataset.item;state.done=el.checked?[...state.done,x]:state.done.filter(y=>y!==x);save();}));
+ const mins=state.sessions.reduce((a,s)=>a+s.minutes,0);
+ document.getElementById('totalHours').textContent=(mins/60).toFixed(1)+' h regardées';
+ document.getElementById('watchedTime').textContent=(mins/60).toFixed(1)+' h';
+ document.getElementById('daysWatched').textContent=new Set(state.sessions.map(s=>s.date)).size;
+ document.getElementById('history').innerHTML=state.sessions.length?state.sessions.slice().reverse().map((s,i)=>`<div class="log"><div><b>${safe(s.date)}</b><div class="muted">${safe(s.note||'Séance Marvel')}</div></div><b>${s.minutes} min</b></div>`).join(''):'Aucune séance enregistrée.';
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['catalog','session','stats'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));});
+document.getElementById('addSession').onclick=()=>{let m=Number(document.getElementById('minutes').value);if(!Number.isFinite(m)||m<1||m>1440){alert('Entre un nombre de minutes valide.');return;}state.sessions.push({minutes:m,note:document.getElementById('note').value,date:new Date().toLocaleDateString('fr-FR')});document.getElementById('minutes').value='';document.getElementById('note').value='';save();alert('Séance enregistrée !');};
+document.getElementById('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ma-sauvegarde-marvelthon.json';a.click();URL.revokeObjectURL(a.href);};
+document.getElementById('import').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.done)||!Array.isArray(x.sessions))throw 0;state=x;save();alert('Sauvegarde importée !');}catch{alert('Fichier de sauvegarde invalide.');}};
+document.getElementById('reset').onclick=()=>{if(confirm('Effacer toutes les cases cochées et toutes les séances ?')){state={done:[],sessions:[]};save();}};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>

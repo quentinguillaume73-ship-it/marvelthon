@@ -1,0 +1,19 @@
+MARVELTHON – ROAD TO DOOMSDAY
+
+Fichiers :
+- index.html : application
+- manifest.webmanifest : configuration installable
+- sw.js : cache hors ligne
+- icon-192.png et icon-512.png : icônes
+
+Installation sur iPhone :
+1. Héberge le contenu de ce dossier sur un site HTTPS (par exemple GitHub Pages).
+2. Ouvre l'adresse du site dans Safari sur l'iPhone.
+3. Appuie sur Partager > Sur l'écran d'accueil > Ajouter.
+4. Lance Marvelthon depuis son icône.
+
+La progression est stockée localement dans le navigateur de l'iPhone.
+Utilise l'onglet Bilan > Exporter ma sauvegarde pour en garder une copie.
+Pour transférer la progression sur un autre appareil, importe le fichier JSON depuis l'onglet Bilan.
+
+Important : le catalogue est un outil de suivi éditable par cochage. Il n'est pas une validation officielle de l'ordre chronologique Marvel et certains titres futurs sont à venir / à vérifier.
