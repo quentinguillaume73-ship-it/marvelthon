@@ -97,7 +97,8 @@ function renderCatalog(){
   }
   return `<div class="panel"><div class="between"><h2>${pi+1}. ${safe(p.name)}</h2><span class="pill">${items.filter(x=>{const q=seasonInfo(x.title);return q?Array.from({length:episodeCount(q.series,q.season)},(_,j)=>isEpisodeDone(x.title,j+1)).every(Boolean):state.done.includes(x.title)}).length}/${items.length}</span></div>${html}</div>`;
  }).join('');
- root.querySelectorAll('[data-plan-title]').forEach(e=>e.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();addPlan(e.dataset.planTitle,selectedDate)}));
+ // Les clics sont gérés par délégation sur le catalogue pour rester fiables après chaque rafraîchissement.
+
  root.querySelectorAll('[data-movie]').forEach(e=>e.addEventListener('change',()=>{const t=e.dataset.movie;state.done=e.checked?[...state.done.filter(x=>x!==t),t]:state.done.filter(x=>x!==t);save()}));
  root.querySelectorAll('[data-episode]').forEach(e=>e.addEventListener('change',()=>{const t=e.dataset.episodeTitle,n=Number(e.dataset.episode),k=episodeKey(t,n);if(e.checked)state.episodes[k]=true;else delete state.episodes[k];const q=seasonInfo(t),count=episodeCount(q.series,q.season),allDone=Array.from({length:count},(_,j)=>isEpisodeDone(t,j+1)).every(Boolean);if(allDone&&!state.done.includes(t))state.done.push(t);if(!allDone)state.done=state.done.filter(x=>x!==t);save()}));
 }
@@ -123,7 +124,8 @@ function render(){
  $('history').innerHTML=state.sessions.length?state.sessions.slice().reverse().map(s=>`<div class="log"><span><b>${safe(s.date)}</b><small class="small">${safe(s.note||'Séance Marvel')}</small></span><b>${s.minutes} min</b></div>`).join(''):'Aucune séance.';
  renderCalendar();
 }
-function addPlan(title,date){if(!date){alert('Choisis d’abord une date.');return}if(state.plans.some(p=>p.date===date&&p.title===title)){alert('Ce titre est déjà prévu à cette date.');return}state.plans.push({date,title});selectedDate=date;monthView=new Date(date+'T12:00:00');save();}
+function addPlan(title,date){if(!date){alert('Choisis d’abord une date dans le calendrier.');return}if(state.plans.some(p=>p.date===date&&p.title===title)){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='calendar'));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!=='calendar'));renderCalendar();alert('Ce titre est déjà prévu le '+new Date(date+'T12:00:00').toLocaleDateString('fr-FR')+'.');return}state.plans.push({date,title});selectedDate=date;monthView=new Date(date+'T12:00:00');save();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='calendar'));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!=='calendar'));renderCalendar();alert('Ajouté au calendrier le '+new Date(date+'T12:00:00').toLocaleDateString('fr-FR')+' : '+title);}
+$('phases').addEventListener('click',ev=>{const target=ev.target.closest('[data-plan-title]');if(!target)return;ev.preventDefault();ev.stopPropagation();addPlan(target.dataset.planTitle,selectedDate)});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='catalog')renderTargetDate()}));
 $('changeTargetDate').addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='calendar'));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!=='calendar'));renderCalendar()});
 $('prev').addEventListener('click',()=>{monthView.setMonth(monthView.getMonth()-1);renderCalendar()});
