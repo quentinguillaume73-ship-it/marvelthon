@@ -133,6 +133,19 @@ $('next').addEventListener('click',()=>{monthView.setMonth(monthView.getMonth()+
 $('export').addEventListener('click',()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.href=u;a.download='sauvegarde-marvelthon.json';a.click();URL.revokeObjectURL(u)});
 $('import').addEventListener('change',async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.done)||!Array.isArray(x.sessions))throw 0;state={...state,...x,episodes:x.episodes||{},plans:x.plans||[]};save();alert('Sauvegarde importée')}catch{alert('Fichier invalide')}});
 $('reset').addEventListener('click',()=>{if(confirm('Effacer les coches et toutes les séances ?')){state={done:[],sessions:[],episodes:{},plans:[]};save()}});
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator){
+ let refreshing=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(refreshing)return;
+  refreshing=true;
+  window.location.reload();
+ });
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+   reg.update().catch(()=>{});
+   if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+  }).catch(()=>{});
+ });
+}
 render();
 </script></body></html>
