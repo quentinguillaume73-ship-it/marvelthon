@@ -99,7 +99,7 @@ function renderCatalog(){
  }).join('');
  // Les clics sont gérés par délégation sur le catalogue pour rester fiables après chaque rafraîchissement.
 
- root.querySelectorAll('[data-movie]').forEach(e=>e.addEventListener('change',()=>{const t=e.dataset.movie;state.done=e.checked?[...state.done.filter(x=>x!==t),t]:state.done.filter(x=>x!==t);save()}));
+ root.querySelectorAll('[data-movie]').forEach(e=>e.addEventListener('change',()=>{const t=e.dataset.movie;if(e.checked){state.done=[...state.done.filter(x=>x!==t),t];const today=toISO(new Date());if(!state.plans.some(p=>p.date===today&&p.title===t))state.plans.push({date:today,title:t});selectedDate=today;monthView=new Date(today+'T12:00:00');}else{state.done=state.done.filter(x=>x!==t);state.plans=state.plans.filter(p=>p.title!==t||p.date!==toISO(new Date()));}save()}));
  root.querySelectorAll('[data-episode]').forEach(e=>e.addEventListener('change',()=>{const t=e.dataset.episodeTitle,n=Number(e.dataset.episode),k=episodeKey(t,n);if(e.checked)state.episodes[k]=true;else delete state.episodes[k];const q=seasonInfo(t),count=episodeCount(q.series,q.season),allDone=Array.from({length:count},(_,j)=>isEpisodeDone(t,j+1)).every(Boolean);if(allDone&&!state.done.includes(t))state.done.push(t);if(!allDone)state.done=state.done.filter(x=>x!==t);save()}));
 }
 function renderCalendar(){
