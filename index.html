@@ -44,7 +44,7 @@ function toISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0')
 function normalizeDate(s){if(/^\d{4}-\d\d-\d\d$/.test(s))return s;const a=String(s||'').split('/');return a.length===3?a[2]+'-'+a[1].padStart(2,'0')+'-'+a[0].padStart(2,'0'):''}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(m){return m==null?'À confirmer':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')}
-function seasonInfo(title){const m=title.match(/^(.*?)\s+[–-]\s*Saison\s+(\d+)$/i);return m?{series:m[1],season:Number(m[2])}:null}
+function seasonInfo(title){const m=title.match(/^(.*?)\s+[–-]\s*Saison\s+(\d+)$/i);if(m)return {series:m[1],season:Number(m[2])};const standalone=['The Defenders','WandaVision','Falcon et le Soldat de l’hiver','Hawkeye','Moon Knight','Echo','She-Hulk','Ms. Marvel','Secret Invasion','Agatha All Along','Eyes of Wakanda','Marvel Zombies','Wonder Man'];return standalone.includes(title)?{series:title,season:1}:null}
 function episodeCount(series,season){return (EPISODES[series]||[])[season-1]||6}
 function episodeKey(title,n){return title+'::'+n}
 function isEpisodeDone(title,n){return state.done.includes(title)||!!state.episodes[episodeKey(title,n)]}
