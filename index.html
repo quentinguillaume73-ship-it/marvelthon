@@ -12,6 +12,14 @@
 .episode-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #302c3c}
 .episode-row:last-child{border:0}.episode-row input{width:20px;height:20px;accent-color:var(--a)}
 .day{cursor:pointer}.day.selected{outline:2px solid #fff;outline-offset:2px}.calendar-detail{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+/* Calendar: fixed seven-column layout for mobile */
+#grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:center}
+#grid .small{display:block!important;width:auto!important;text-align:center;min-width:0}
+#grid .day{width:100%;height:auto;aspect-ratio:1/1;margin:0;padding:0;border:1px solid #403a50;background:#242132;color:#f7f4ff;font:inherit;display:flex;align-items:center;justify-content:center;min-width:0}
+#grid .day.active{background:#7555bd;color:#fff;border-color:#9474df}
+#grid .day.selected{outline:2px solid #fff;outline-offset:1px}
+#grid .day.today{outline:2px solid #d5c5ff;outline-offset:1px}
+#grid .day[style*="visibility:hidden"]{visibility:hidden!important}
 .item input{flex-shrink:0}.catalog-title{cursor:pointer}.catalog-title:active{color:#c7b5ff}
 </style></head><body><main><header class="hero"><div class="kicker">TON MARATHON • UNIVERS MARVEL</div><h1>MARVELTHON</h1><b style="color:#c5aaff;letter-spacing:2px">UNIVERS MARVEL</b><p class="muted">Chaque film, chaque saison. À ton rythme.</p><div class="bar"><span id="bar"></span></div><div class="stats"><div class="stat"><b id="pct">0%</b><small>Progression</small></div><div class="stat"><b id="finished">0</b><small>Terminés</small></div><div class="stat"><b id="remaining">0</b><small>À regarder</small></div></div></header>
 <nav class="tabs"><button class="tab active" data-tab="catalog">Catalogue</button><button class="tab" data-tab="planner">Planning</button><button class="tab" data-tab="calendar">Calendrier</button><button class="tab" data-tab="stats">Bilan</button></nav>
