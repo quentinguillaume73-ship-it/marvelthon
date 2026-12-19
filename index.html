@@ -203,7 +203,7 @@ function renderTargetDate(){const d=new Date(selectedDate+'T12:00:00');$('target
 
 async function accountMessage(message,type=""){const el=$("accountStatus");el.textContent=message;el.className="account-status"+(type?" "+type:"")}
 function mergeAccountState(local,cloud){
- const merged={done:[...new Set([...(local.done||[]),...(cloud.done||[])])],sessions:[...(local.sessions||[])],episodes:{...(cloud.episodes||{}),...(local.episodes||{})},plans:[...(local.plans||[])],platforms:[...new Set([...(cloud.platforms||[]),...(local.platforms||[])])]};
+ const merged={done:[...new Set([...(local.done||[]),...(cloud.done||[])])],sessions:[...(local.sessions||[])],episodes:{...(cloud.episodes||{}),...(local.episodes||{})},plans:[...(local.plans||[])],platforms:[...(cloud.platforms||local.platforms||[])]};
  for(const x of cloud.sessions||[])if(!merged.sessions.some(y=>JSON.stringify(y)===JSON.stringify(x)))merged.sessions.push(x);
  for(const x of cloud.plans||[])if(!merged.plans.some(y=>y.date===x.date&&y.title===x.title))merged.plans.push(x);
  return merged;
@@ -223,7 +223,7 @@ async function syncCloudState(){
  if(authError)throw authError;if(!user)return;
  const {data,error}=await supabaseClient.from("user_progress").select("state").eq("user_id",user.id).maybeSingle();
  if(error)throw error;
- if(data&&data.state){state=mergeAccountState(state,data.state);localStorage.setItem(KEY,JSON.stringify(state));}
+ if(data&&data.state){state=mergeAccountState(state,data.state);localStorage.setItem(KEY,JSON.stringify(state));document.querySelectorAll("[data-platform]").forEach(x=>x.checked=(state.platforms||[]).includes(x.dataset.platform));}
  await saveCloudState();render();
 }
 async function updateAccountUI(){
