@@ -50,7 +50,20 @@
  </div>
  <div class="panel">
   <h2>Mes plateformes</h2>
-  <p class="muted">Ouvre les services de streaming. La connexion se fait sur leur site ou dans leur application officielle.</p>
+  <p class="muted">Sélectionne les services auxquels tu es abonné. Marvelthon les affichera en priorité lorsqu'un film y est disponible.</p>
+  <div id="platformPreferences" class="account-grid">
+   <label><input type="checkbox" data-platform="Disney+"> Disney+</label>
+   <label><input type="checkbox" data-platform="Netflix"> Netflix</label>
+   <label><input type="checkbox" data-platform="Prime Video"> Prime Video</label>
+   <label><input type="checkbox" data-platform="Apple TV"> Apple TV+</label>
+   <label><input type="checkbox" data-platform="Max"> Max</label>
+   <label><input type="checkbox" data-platform="Paramount+"> Paramount+</label>
+   <label><input type="checkbox" data-platform="Canal+"> Canal+</label>
+   <label><input type="checkbox" data-platform="MGM+"> MGM+</label>
+  </div>
+  <button class="btn primary" id="savePlatforms" type="button">Enregistrer mes abonnements</button>
+  <p class="account-note" id="platformSaveStatus">Ces préférences seront enregistrées dans ton compte Marvelthon.</p>
+  <p class="muted">Les boutons ci-dessous ouvrent les sites officiels. Sur iPhone, le système peut basculer vers l'application si elle est installée et si son lien universel est reconnu.</p>
   <div class="platform-row"><div><div class="platform-name">Disney+</div><small class="small">Catalogue Marvel principal</small></div><a class="btn" href="https://www.disneyplus.com/fr-fr" target="_blank" rel="noopener">Ouvrir</a></div>
   <div class="platform-row"><div><div class="platform-name">Netflix</div><small class="small">Films et séries disponibles selon le pays</small></div><a class="btn" href="https://www.netflix.com/" target="_blank" rel="noopener">Ouvrir</a></div>
   <div class="platform-row"><div><div class="platform-name">Prime Video</div><small class="small">Films et séries disponibles selon le pays</small></div><a class="btn" href="https://www.primevideo.com/" target="_blank" rel="noopener">Ouvrir</a></div>
@@ -98,12 +111,13 @@ phases.push(
 
 const $=id=>document.getElementById(id);
 const KEY='marvelthon-v1';
-let state={done:[],sessions:[],episodes:{}};
+let state={done:[],sessions:[],episodes:{},plans:[],platforms:[]};
 try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 if(!Array.isArray(state.done))state.done=[];
 if(!Array.isArray(state.sessions))state.sessions=[];
 if(!state.episodes||typeof state.episodes!=='object')state.episodes={};
 if(!Array.isArray(state.plans))state.plans=[];
+if(!Array.isArray(state.platforms))state.platforms=[];
 let monthView=new Date(new Date().getFullYear(),new Date().getMonth(),1,12),selectedDate=toISO(new Date()),selectedUniverse='Tous';
 const EPISODES={
 "Agent Carter":[8,8],"Agents of S.H.I.E.L.D.":[22,22,22,22,22,13,13],
@@ -189,7 +203,7 @@ function renderTargetDate(){const d=new Date(selectedDate+'T12:00:00');$('target
 
 async function accountMessage(message,type=""){const el=$("accountStatus");el.textContent=message;el.className="account-status"+(type?" "+type:"")}
 function mergeAccountState(local,cloud){
- const merged={done:[...new Set([...(local.done||[]),...(cloud.done||[])])],sessions:[...(local.sessions||[])],episodes:{...(cloud.episodes||{}),...(local.episodes||{})},plans:[...(local.plans||[])]};
+ const merged={done:[...new Set([...(local.done||[]),...(cloud.done||[])])],sessions:[...(local.sessions||[])],episodes:{...(cloud.episodes||{}),...(local.episodes||{})},plans:[...(local.plans||[])],platforms:[...new Set([...(cloud.platforms||[]),...(local.platforms||[])])]};
  for(const x of cloud.sessions||[])if(!merged.sessions.some(y=>JSON.stringify(y)===JSON.stringify(x)))merged.sessions.push(x);
  for(const x of cloud.plans||[])if(!merged.plans.some(y=>y.date===x.date&&y.title===x.title))merged.plans.push(x);
  return merged;
@@ -217,6 +231,11 @@ async function updateAccountUI(){
  const {data:{session}}=await supabaseClient.auth.getSession();
  $("accountAuth").classList.toggle("hidden",!!session);$("accountConnected").classList.toggle("hidden",!session);
  if(session){$("accountIdentity").textContent="Connecté : "+session.user.email;await accountMessage("Compte connecté. Synchronisation disponible.","ok");}
+}
+function initPlatformPreferences(){
+ const root=$("platformPreferences");if(!root)return;
+ root.querySelectorAll("[data-platform]").forEach(input=>{input.checked=(state.platforms||[]).includes(input.dataset.platform);input.addEventListener("change",()=>{state.platforms=Array.from(root.querySelectorAll("[data-platform]:checked")).map(x=>x.dataset.platform);localStorage.setItem(KEY,JSON.stringify(state));$("platformSaveStatus").textContent="Sélection modifiée. Appuie sur Enregistrer pour la synchroniser.";});});
+ $("savePlatforms").addEventListener("click",async()=>{state.platforms=Array.from(root.querySelectorAll("[data-platform]:checked")).map(x=>x.dataset.platform);localStorage.setItem(KEY,JSON.stringify(state));try{if(supabaseClient)await saveCloudState();$("platformSaveStatus").textContent="Abonnements enregistrés."; }catch(e){$("platformSaveStatus").textContent="Enregistrement local effectué ; synchronisation impossible : "+e.message;}});
 }
 async function initAccounts(){
  if(!supabaseClient){$("accountLogin").disabled=true;$("accountSignup").disabled=true;$("accountReset").disabled=true;$("accountSync").disabled=true;return;}
@@ -264,4 +283,5 @@ if('serviceWorker'in navigator){
 }
 render();
 initAccounts();
+initPlatformPreferences();
 </script></body></html>
