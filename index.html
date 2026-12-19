@@ -21,12 +21,51 @@
 #grid .day.today{outline:2px solid #d5c5ff;outline-offset:1px}
 #grid .day[style*="visibility:hidden"]{visibility:hidden!important}
 .availability-link{color:#c7b5ff;text-decoration:none;width:max-content;margin-top:7px}.availability-link:active{text-decoration:underline}.item input{flex-shrink:0}.catalog-title{cursor:pointer;display:block;padding:0;border:0;background:transparent;color:#f7f4ff;text-align:left;font:inherit;font-weight:600;white-space:normal}.catalog-title:active{color:#c7b5ff}
+
+.account-grid{display:grid;gap:12px}.account-form{display:grid;gap:10px}.account-form label{display:grid;gap:6px;color:var(--muted);font-size:13px}.account-actions{display:grid;gap:8px}.account-note{font-size:12px;color:var(--muted);line-height:1.45}.platform-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.platform-row:last-child{border:0}.platform-name{font-weight:700}.account-status{padding:10px 12px;border-radius:12px;background:#ffffff0b;color:#d8d0e8;font-size:13px;line-height:1.4}.account-status.error{background:#482a38;color:#ffd9e2}.account-status.ok{background:#243c32;color:#d7ffe8}
 </style></head><body><main><header class="hero"><div class="kicker">TON MARATHON • UNIVERS MARVEL</div><h1>MARVELTHON</h1><b style="color:#c5aaff;letter-spacing:2px">UNIVERS MARVEL</b><p class="muted">Chaque film, chaque saison. À ton rythme.</p><div class="bar"><span id="bar"></span></div><div class="stats"><div class="stat"><b id="pct">0%</b><small>Progression</small></div><div class="stat"><b id="finished">0</b><small>Terminés</small></div><div class="stat"><b id="remaining">0</b><small>À regarder</small></div></div></header>
-<nav class="tabs"><button class="tab active" data-tab="catalog">Catalogue</button><button class="tab" data-tab="calendar">Calendrier</button><button class="tab" data-tab="stats">Bilan</button></nav>
+<nav class="tabs"><button class="tab active" data-tab="catalog">Catalogue</button><button class="tab" data-tab="calendar">Calendrier</button><button class="tab" data-tab="stats">Bilan</button><button class="tab" data-tab="account">Mon compte</button></nav>
 <section id="catalog"><div class="panel"><div class="between"><h2>Mon marathon</h2><span class="pill" id="count"></span></div><p class="muted">Ouvre une série pour afficher ses saisons, puis coche chaque épisode au fur et à mesure. Les films se cochent individuellement.</p></div><div class="panel" id="catalogTarget"><div class="between"><div><div class="kicker">DATE DE PROGRAMMATION</div><b id="targetDateLabel">Aujourd’hui</b></div><button type="button" class="btn" id="changeTargetDate">Choisir une date</button></div><p class="small">Touche le nom d’un film pour l’ajouter directement à cette date.</p></div><div class="panel"><div class="kicker">CHOISIR UN UNIVERS</div><div id="universeFilters" class="tabs" style="margin:10px 0 0;flex-wrap:wrap"><button class="tab active" data-universe="Tous">Tous</button><button class="tab" data-universe="MCU">MCU</button><button class="tab" data-universe="X-Men">X-Men</button><button class="tab" data-universe="Spider-Man">Spider-Man</button><button class="tab" data-universe="Autres univers Marvel">Autres Marvel</button></div></div><div id="phases"></div></section>
 <section id="calendar" class="hidden"><div class="panel"><div class="between"><button class="btn" id="prev">‹</button><h2 id="month" style="margin:0"></h2><button class="btn" id="next">›</button></div><div id="grid" style="text-align:center;margin-top:12px"></div><div id="calendarDetail" class="calendar-detail"></div><p class="muted">Les titres ajoutés depuis le catalogue apparaissent ici. Sélectionne un jour pour voir ce qui est prévu ou ce que tu as regardé.</p></div><div class="panel"><h2>Historique</h2><div id="history" class="muted">Aucune séance.</div></div></section>
-<section id="stats" class="hidden"><div class="panel"><h2>Bilan du marathon</h2><div class="stats"><div class="stat"><b id="watched">0 h</b><small>Visionnées</small></div><div class="stat"><b id="left">—</b><small>Restantes</small></div><div class="stat"><b id="days">0</b><small>Jours actifs</small></div></div><p class="muted">Les séances sont enregistrées sur cet appareil. Pense à exporter régulièrement une sauvegarde.</p><button class="btn primary" id="export">Exporter ma sauvegarde</button><br><br><label class="btn" style="display:block;text-align:center">Importer une sauvegarde<input type="file" id="import" accept="application/json" hidden></label><br><button class="btn danger" id="reset">Réinitialiser la progression</button></div></section><div class="footer">Application personnelle non officielle, sans affiliation avec Marvel ou Disney. Durées indicatives.</div></main>
+<section id="stats" class="hidden"><div class="panel"><h2>Bilan du marathon</h2><div class="stats"><div class="stat"><b id="watched">0 h</b><small>Visionnées</small></div><div class="stat"><b id="left">—</b><small>Restantes</small></div><div class="stat"><b id="days">0</b><small>Jours actifs</small></div></div><p class="muted">Les séances sont enregistrées sur cet appareil. Pense à exporter régulièrement une sauvegarde.</p><button class="btn primary" id="export">Exporter ma sauvegarde</button><br><br><label class="btn" style="display:block;text-align:center">Importer une sauvegarde<input type="file" id="import" accept="application/json" hidden></label><br><button class="btn danger" id="reset">Réinitialiser la progression</button></div></section>
+<section id="account" class="hidden">
+ <div class="panel">
+  <div class="kicker">ESPACE PERSONNEL</div><h2>Mon compte Marvelthon</h2>
+  <p class="muted">Retrouve ta progression sur tes différents appareils grâce à ton compte.</p>
+  <div id="accountStatus" class="account-status">La connexion cloud sera activée après la configuration sécurisée du service.</div>
+  <div id="accountAuth" class="account-grid" style="margin-top:14px">
+   <div class="account-form">
+    <label>Adresse e-mail<input class="field" id="accountEmail" type="email" autocomplete="email" placeholder="ton@email.com"></label>
+    <label>Mot de passe<input class="field" id="accountPassword" type="password" autocomplete="current-password" placeholder="8 caractères minimum"></label>
+    <button class="btn primary" id="accountLogin" type="button">Se connecter</button>
+    <button class="btn" id="accountSignup" type="button">Créer mon compte</button>
+    <button class="btn" id="accountReset" type="button">Mot de passe oublié</button>
+   </div>
+   <p class="account-note">Ton compte Marvelthon est indépendant de tes comptes Disney+, Netflix et autres plateformes. N'entre jamais leurs mots de passe ici.</p>
+  </div>
+  <div id="accountConnected" class="hidden">
+   <p id="accountIdentity" class="muted"></p>
+   <div class="account-actions"><button class="btn" id="accountSync" type="button">Synchroniser ma progression</button><button class="btn danger" id="accountLogout" type="button">Se déconnecter</button></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>Mes plateformes</h2>
+  <p class="muted">Ouvre les services de streaming. La connexion se fait sur leur site ou dans leur application officielle.</p>
+  <div class="platform-row"><div><div class="platform-name">Disney+</div><small class="small">Catalogue Marvel principal</small></div><a class="btn" href="https://www.disneyplus.com/fr-fr" target="_blank" rel="noopener">Ouvrir</a></div>
+  <div class="platform-row"><div><div class="platform-name">Netflix</div><small class="small">Films et séries disponibles selon le pays</small></div><a class="btn" href="https://www.netflix.com/" target="_blank" rel="noopener">Ouvrir</a></div>
+  <div class="platform-row"><div><div class="platform-name">Prime Video</div><small class="small">Films et séries disponibles selon le pays</small></div><a class="btn" href="https://www.primevideo.com/" target="_blank" rel="noopener">Ouvrir</a></div>
+  <div class="platform-row"><div><div class="platform-name">Apple TV</div><small class="small">Films et séries disponibles selon le pays</small></div><a class="btn" href="https://tv.apple.com/fr" target="_blank" rel="noopener">Ouvrir</a></div>
+  <div class="platform-row"><div><div class="platform-name">Max</div><small class="small">Catalogue selon disponibilité régionale</small></div><a class="btn" href="https://www.max.com/" target="_blank" rel="noopener">Ouvrir</a></div>
+  <p class="account-note">Les services ne proposent pas tous une authentification tierce. Marvelthon ne collecte ni ne stocke leurs identifiants. Le bouton « Regarder » continuera d'utiliser les liens de recherche JustWatch tant qu'aucun lien direct fiable n'est disponible.</p>
+ </div>
+</section>
+<div class="footer">Application personnelle non officielle, sans affiliation avec Marvel ou Disney. Durées indicatives.</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY";
+const supabaseReady=!!(window.supabase&&SUPABASE_URL.startsWith("https://")&&SUPABASE_ANON_KEY!=="YOUR_SUPABASE_ANON_KEY");
+const supabaseClient=supabaseReady?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const phases=[{"name":"Les origines","items":[{"title":"Captain America: First Avenger","minutes":124},{"title":"Marvel One-Shot: Agent Carter","minutes":15},{"title":"Agent Carter – Saison 1","minutes":300},{"title":"Agent Carter – Saison 2","minutes":300},{"title":"Captain Marvel","minutes":123},{"title":"Iron Man","minutes":126},{"title":"Iron Man 2","minutes":124},{"title":"L’Incroyable Hulk","minutes":112},{"title":"Marvel One-Shot: The Consultant","minutes":4},{"title":"Thor","minutes":115},{"title":"Marvel One-Shot: A Funny Thing Happened on the Way to Thor’s Hammer","minutes":4},{"title":"Avengers","minutes":143},{"title":"Marvel One-Shot: Item 47","minutes":12},{"title":"Iron Man 3","minutes":130},{"title":"Marvel One-Shot: All Hail the King","minutes":14},{"title":"Thor: Le Monde des ténèbres","minutes":112}]},{"name":"L'expansion","items":[{"title":"Agents of S.H.I.E.L.D. – Saison 1","minutes":900},{"title":"Agents of S.H.I.E.L.D. – Saison 2","minutes":900},{"title":"Agents of S.H.I.E.L.D. – Saison 3","minutes":900},{"title":"Agents of S.H.I.E.L.D. – Saison 4","minutes":900},{"title":"Agents of S.H.I.E.L.D. – Saison 5","minutes":900},{"title":"Agents of S.H.I.E.L.D. – Saison 6","minutes":900},{"title":"Agents of S.H.I.E.L.D. – Saison 7","minutes":900},{"title":"Captain America: Le Soldat de l’hiver","minutes":136},{"title":"Les Gardiens de la Galaxie","minutes":121},{"title":"Les Gardiens de la Galaxie Vol. 2","minutes":136},{"title":"I Am Groot – Saison 1","minutes":25},{"title":"I Am Groot – Saison 2","minutes":25},{"title":"Avengers: L’Ère d’Ultron","minutes":141},{"title":"Ant-Man","minutes":117}]},{"name":"Civil War et Infinity Saga","items":[{"title":"Daredevil – Saison 1","minutes":780},{"title":"Daredevil – Saison 2","minutes":780},{"title":"Daredevil – Saison 3","minutes":780},{"title":"Jessica Jones – Saison 1","minutes":780},{"title":"Jessica Jones – Saison 2","minutes":780},{"title":"Jessica Jones – Saison 3","minutes":780},{"title":"Captain America: Civil War","minutes":147},{"title":"Black Widow","minutes":134},{"title":"Black Panther","minutes":134},{"title":"Spider-Man: Homecoming","minutes":133},{"title":"Luke Cage – Saison 1","minutes":780},{"title":"Luke Cage – Saison 2","minutes":780},{"title":"Doctor Strange","minutes":115},{"title":"Iron Fist – Saison 1","minutes":600},{"title":"Iron Fist – Saison 2","minutes":600},{"title":"The Defenders","minutes":360},{"title":"The Punisher – Saison 1","minutes":780},{"title":"The Punisher – Saison 2","minutes":780},{"title":"Thor: Ragnarok","minutes":130},{"title":"Ant-Man et la Guêpe","minutes":118},{"title":"Avengers: Infinity War","minutes":149},{"title":"Avengers: Endgame","minutes":181}]},{"name":"Le multivers – Phase 4","items":[{"title":"Loki – Saison 1","minutes":300},{"title":"Loki – Saison 2","minutes":300},{"title":"What If...? – Saison 1","minutes":225},{"title":"What If...? – Saison 2","minutes":225},{"title":"What If...? – Saison 3","minutes":225},{"title":"WandaVision","minutes":330},{"title":"Shang-Chi","minutes":132},{"title":"Falcon et le Soldat de l’hiver","minutes":300},{"title":"Spider-Man: Far From Home","minutes":129},{"title":"Les Éternels","minutes":156},{"title":"Spider-Man: No Way Home","minutes":148},{"title":"Doctor Strange in the Multiverse of Madness","minutes":126},{"title":"Hawkeye","minutes":300},{"title":"Moon Knight","minutes":300},{"title":"Black Panther: Wakanda Forever","minutes":161},{"title":"Echo","minutes":220},{"title":"She-Hulk","minutes":300},{"title":"Ms. Marvel","minutes":270},{"title":"Thor: Love and Thunder","minutes":119},{"title":"Werewolf by Night","minutes":53},{"title":"Les Gardiens de la Galaxie : Joyeuses Fêtes","minutes":44}]},{"name":"Saga du multivers – Phase 5","items":[{"title":"Ant-Man et la Guêpe: Quantumania","minutes":125},{"title":"Les Gardiens de la Galaxie Vol. 3","minutes":150},{"title":"Secret Invasion","minutes":270},{"title":"The Marvels","minutes":105},{"title":"Agatha All Along","minutes":300},{"title":"Deadpool & Wolverine","minutes":128},{"title":"Captain America: Brave New World","minutes":118},{"title":"Thunderbolts*","minutes":127},{"title":"Ironheart","minutes":240},{"title":"Daredevil: Born Again – Saison 1","minutes":780},{"title":"Eyes of Wakanda","minutes":100},{"title":"Marvel Zombies","minutes":160},{"title":"Wonder Man","minutes":250}]},{"name":"À venir / à vérifier","items":[{"title":"The Fantastic Four: First Steps","minutes":114},{"title":"Daredevil: Born Again – Saison 2","minutes":null},{"title":"VisionQuest","minutes":null},{"title":"Spider-Man: Brand New Day","minutes":null},{"title":"Avengers: Doomsday","minutes":null},{"title":"Avengers: Secret Wars","minutes":null},{"title":"Daredevil: Born Again – Saison 3","minutes":null},{"title":"Votre fidèle serviteur Spider-Man – Saison 2","minutes":null},{"title":"Marvel Zombies: The Winter Soldier","minutes":null},{"title":"Zodiac","minutes":null},{"title":"The Punisher: One Last Kill","minutes":60}]}];
 
 phases.forEach(p=>p.universe='MCU');
@@ -147,6 +186,49 @@ function renderCalendar(){
  $('calendarDetail').querySelectorAll('[data-remove-plan]').forEach(b=>b.addEventListener('click',()=>{state.plans=state.plans.filter(p=>!(p.date===selectedDate&&p.title===b.dataset.removePlan));save()}));
 }
 function renderTargetDate(){const d=new Date(selectedDate+'T12:00:00');$('targetDateLabel').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+
+async function accountMessage(message,type=""){const el=$("accountStatus");el.textContent=message;el.className="account-status"+(type?" "+type:"")}
+function mergeAccountState(local,cloud){
+ const merged={done:[...new Set([...(local.done||[]),...(cloud.done||[])])],sessions:[...(local.sessions||[])],episodes:{...(cloud.episodes||{}),...(local.episodes||{})},plans:[...(local.plans||[])]};
+ for(const x of cloud.sessions||[])if(!merged.sessions.some(y=>JSON.stringify(y)===JSON.stringify(x)))merged.sessions.push(x);
+ for(const x of cloud.plans||[])if(!merged.plans.some(y=>y.date===x.date&&y.title===x.title))merged.plans.push(x);
+ return merged;
+}
+async function saveCloudState(){
+ if(!supabaseClient)return accountMessage("La connexion cloud n'est pas encore configurée.", "error");
+ const {data:{user}}=await supabaseClient.auth.getUser();
+ if(!user)return accountMessage("Connecte-toi pour synchroniser ta progression.","error");
+ const payload={user_id:user.id,state:JSON.parse(JSON.stringify(state)),updated_at:new Date().toISOString()};
+ const {error}=await supabaseClient.from("user_progress").upsert(payload,{onConflict:"user_id"});
+ if(error)throw error;
+ await accountMessage("Progression synchronisée avec ton compte.","ok");
+}
+async function syncCloudState(){
+ if(!supabaseClient)return accountMessage("Le service de comptes n'est pas encore configuré. La progression locale reste intacte.","error");
+ const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+ if(authError)throw authError;if(!user)return;
+ const {data,error}=await supabaseClient.from("user_progress").select("state").eq("user_id",user.id).maybeSingle();
+ if(error)throw error;
+ if(data&&data.state){state=mergeAccountState(state,data.state);localStorage.setItem(KEY,JSON.stringify(state));}
+ await saveCloudState();render();
+}
+async function updateAccountUI(){
+ if(!supabaseClient){$("accountAuth").classList.remove("hidden");$("accountConnected").classList.add("hidden");return accountMessage("Configuration Supabase nécessaire avant d'activer les comptes. Aucun mot de passe n'est enregistré par Marvelthon pour le moment.");}
+ const {data:{session}}=await supabaseClient.auth.getSession();
+ $("accountAuth").classList.toggle("hidden",!!session);$("accountConnected").classList.toggle("hidden",!session);
+ if(session){$("accountIdentity").textContent="Connecté : "+session.user.email;await accountMessage("Compte connecté. Synchronisation disponible.","ok");}
+}
+async function initAccounts(){
+ if(!supabaseClient){$("accountLogin").disabled=true;$("accountSignup").disabled=true;$("accountReset").disabled=true;$("accountSync").disabled=true;return;}
+ $("accountLogin").addEventListener("click",async()=>{try{const {error}=await supabaseClient.auth.signInWithPassword({email:$("accountEmail").value.trim(),password:$("accountPassword").value});if(error)throw error;await syncCloudState();await updateAccountUI()}catch(e){accountMessage(e.message||"Connexion impossible.","error")}});
+ $("accountSignup").addEventListener("click",async()=>{try{const {data,error}=await supabaseClient.auth.signUp({email:$("accountEmail").value.trim(),password:$("accountPassword").value});if(error)throw error;await accountMessage(data.session?"Compte créé.":"Compte créé : vérifie ta boîte mail pour confirmer l'adresse.","ok");if(data.session){await syncCloudState();await updateAccountUI()}}catch(e){accountMessage(e.message||"Création impossible.","error")}});
+ $("accountReset").addEventListener("click",async()=>{try{const email=$("accountEmail").value.trim();if(!email)throw new Error("Saisis ton adresse e-mail.");const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)throw error;accountMessage("Lien de réinitialisation envoyé si cette adresse correspond à un compte.","ok")}catch(e){accountMessage(e.message,"error")}});
+ $("accountSync").addEventListener("click",async()=>{try{await syncCloudState()}catch(e){accountMessage(e.message||"Synchronisation impossible.","error")}});
+ $("accountLogout").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)accountMessage(error.message,"error");else updateAccountUI()});
+ supabaseClient.auth.onAuthStateChange(async(event,session)=>{if(session&&event==="SIGNED_IN"){try{await syncCloudState()}catch(e){accountMessage(e.message,"error")}}updateAccountUI()});
+ await updateAccountUI();
+}
+
 function render(){
  const total=totalUnits(),done=completedUnits(),percent=Math.round(done/total*100),left=remainingMinutes(),watched=state.sessions.reduce((a,s)=>a+s.minutes,0);
  $('pct').textContent=percent+'%';$('finished').textContent=done;$('remaining').textContent=total-done;$('bar').style.width=percent+'%';$('count').textContent=done+'/'+total+' épisodes et films';
@@ -181,4 +263,5 @@ if('serviceWorker'in navigator){
  });
 }
 render();
+initAccounts();
 </script></body></html>
