@@ -241,7 +241,7 @@ function addPlan(title,date){if(!date){alert('Choisis d’abord une date dans le
 $('phases').addEventListener('click',ev=>{const target=ev.target.closest('[data-plan-title]');if(!target)return;ev.preventDefault();ev.stopPropagation();addPlan(target.dataset.planTitle,selectedDate)});
 function filterUniverse(universe){selectedUniverse=universe;$('universeFilters').querySelectorAll('[data-universe]').forEach(x=>x.classList.toggle('active',x.dataset.universe===universe));renderCatalog();}
 $('universeFilters').querySelectorAll('[data-universe]').forEach(b=>b.addEventListener('click',()=>filterUniverse(b.dataset.universe)));
-document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='catalog')renderTargetDate()}));
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['catalog','calendar','stats','account'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='catalog')renderTargetDate()}));
 $('changeTargetDate').addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='calendar'));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!=='calendar'));renderCalendar()});
 $('prev').addEventListener('click',()=>{monthView.setMonth(monthView.getMonth()-1);renderCalendar()});
 $('next').addEventListener('click',()=>{monthView.setMonth(monthView.getMonth()+1);renderCalendar()});
