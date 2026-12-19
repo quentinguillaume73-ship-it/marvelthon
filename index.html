@@ -97,7 +97,8 @@ function applyReleaseMoves(){
  phase6.items.sort((a,b)=>releaseMoves.findIndex(x=>x.title===a.title)-releaseMoves.findIndex(x=>x.title===b.title));
 }
 applyReleaseMoves();
-const all=phases.flatMap(p=>p.items);\nfunction justWatchUrl(title){return 'https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(title)}
+const all=phases.flatMap(p=>p.items);
+function justWatchUrl(title){return 'https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(title)}
 function toISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function normalizeDate(s){if(/^\d{4}-\d\d-\d\d$/.test(s))return s;const a=String(s||'').split('/');return a.length===3?a[2]+'-'+a[1].padStart(2,'0')+'-'+a[0].padStart(2,'0'):''}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -112,7 +113,8 @@ function remainingMinutes(){return all.filter(x=>!state.done.includes(x.title)).
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function renderCatalog(){
  const root=$('phases');
- const visiblePhases=phases.filter(p=>selectedUniverse==='Tous'||p.universe===selectedUniverse);\n root.innerHTML=visiblePhases.map((p,pi)=>{
+ const visiblePhases=phases.filter(p=>selectedUniverse==='Tous'||p.universe===selectedUniverse);
+ root.innerHTML=visiblePhases.map((p,pi)=>{
   const items=p.items;let html='';
   for(let i=0;i<items.length;){
    const info=seasonInfo(items[i].title);
@@ -155,7 +157,8 @@ function render(){
 }
 function addPlan(title,date){if(!date){alert('Choisis d’abord une date dans le calendrier.');return}if(state.plans.some(p=>p.date===date&&p.title===title)){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='calendar'));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!=='calendar'));renderCalendar();alert('Ce titre est déjà prévu le '+new Date(date+'T12:00:00').toLocaleDateString('fr-FR')+'.');return}state.plans.push({date,title});selectedDate=date;monthView=new Date(date+'T12:00:00');save();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='calendar'));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!=='calendar'));renderCalendar();alert('Ajouté au calendrier le '+new Date(date+'T12:00:00').toLocaleDateString('fr-FR')+' : '+title);}
 $('phases').addEventListener('click',ev=>{const target=ev.target.closest('[data-plan-title]');if(!target)return;ev.preventDefault();ev.stopPropagation();addPlan(target.dataset.planTitle,selectedDate)});
-$('universeFilters').addEventListener('click',ev=>{const b=ev.target.closest('[data-universe]');if(!b)return;selectedUniverse=b.dataset.universe;$('universeFilters').querySelectorAll('[data-universe]').forEach(x=>x.classList.toggle('active',x===b));renderCatalog()});\ndocument.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='catalog')renderTargetDate()}));
+$('universeFilters').addEventListener('click',ev=>{const b=ev.target.closest('[data-universe]');if(!b)return;selectedUniverse=b.dataset.universe;$('universeFilters').querySelectorAll('[data-universe]').forEach(x=>x.classList.toggle('active',x===b));renderCatalog()});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='catalog')renderTargetDate()}));
 $('changeTargetDate').addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='calendar'));['catalog','calendar','stats'].forEach(id=>$(id).classList.toggle('hidden',id!=='calendar'));renderCalendar()});
 $('prev').addEventListener('click',()=>{monthView.setMonth(monthView.getMonth()-1);renderCalendar()});
 $('next').addEventListener('click',()=>{monthView.setMonth(monthView.getMonth()+1);renderCalendar()});
