@@ -241,7 +241,22 @@ function renderCatalog(){
  }).join('');
  // Les clics sont gérés par délégation sur le catalogue pour rester fiables après chaque rafraîchissement.
 
- root.querySelectorAll('[data-availability-title]').forEach(b=>b.addEventListener('click',()=>loadAvailability(b)));
+ const availabilityButtons=[...root.querySelectorAll('[data-availability-title]')];
+ availabilityButtons.forEach(b=>b.addEventListener('click',()=>loadAvailability(b)));
+ if('IntersectionObserver' in window){
+  const availabilityObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(entry.isIntersecting){
+     const b=entry.target;
+     availabilityObserver.unobserve(b);
+     if(!b.disabled)loadAvailability(b);
+    }
+   });
+  },{rootMargin:'250px 0px'});
+  availabilityButtons.forEach(b=>availabilityObserver.observe(b));
+ }else{
+  availabilityButtons.slice(0,3).forEach(b=>loadAvailability(b));
+ }
  root.querySelectorAll('[data-provider-fallback]').forEach(a=>a.addEventListener('click',()=>{
   const fallback=a.dataset.providerFallback;
   const timer=setTimeout(()=>{if(!document.hidden)window.location.href=fallback;},900);
