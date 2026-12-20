@@ -190,35 +190,7 @@ async function loadAvailability(button){
    const ar=rank(a),br=rank(b);return (ar<0?999:ar)-(br<0?999:br);
   });
   const groups=[['Abonnement',sortProviders(data.offers?.flatrate)],['Gratuit / avec publicité',sortProviders([...(data.offers?.free||[]),...(data.offers?.ads||[])])],['Location',sortProviders(data.offers?.rent)],['Achat',sortProviders(data.offers?.buy)]];
-  const normalizeTitle=s=>(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  const disneyShareLinks={
-    'captain america first avenger':'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS',
-    'iron man':'https://www.disneyplus.com/fr-fr/browse/entity-0c520152-b81f-4c20-9310-003debd1947e',
-    'iron man 2':'https://www.disneyplus.com/fr-fr/browse/entity-85c5529d-c053-4fa4-9957-4906eb5aedc6',
-    'iron man 3':'https://www.disneyplus.com/fr-fr/browse/entity-e8569c2d-85ec-42a4-8811-b2618d494a40',
-    'thor':'https://www.disneyplus.com/fr-fr/browse/entity-479d41e3-8438-4ba4-b93d-8223220e069c',
-    'thor le monde des tenebres':'https://www.disneyplus.com/fr-fr/browse/entity-7c4f4e28-4152-4f64-90ec-8b7f682c33d4',
-    'avengers':'https://www.disneyplus.com/fr-fr/browse/entity-d2ab699b-67da-4906-a7a4-5bc542c953cf',
-    'les gardiens de la galaxie':'https://www.disneyplus.com/fr-fr/browse/entity-c9ee959b-7249-4a4c-9708-9ffd1ddb00f1',
-    'les gardiens de la galaxie vol 2':'https://www.disneyplus.com/fr-fr/browse/entity-9fcd7087-c151-49dc-aeb9-b2f9943fd4e6',
-    'black panther':'https://www.disneyplus.com/fr-fr/browse/entity-8904b1b5-da2c-4ff1-b389-dc81825559fd',
-    'thor ragnarok':'https://www.disneyplus.com/fr-fr/browse/entity-766280de-0c00-4781-a388-2c85c5b4e259',
-    'thor love and thunder':'https://www.disneyplus.com/fr-fr/browse/entity-0007d7a0-2515-411e-9294-2de6a7b8d00e',
-    'captain america civil war':'https://www.disneyplus.com/fr-mf/browse/entity-2bd19267-1387-4b51-98e6-5189ff28e9c9',
-    'avengers infinity war':'https://www.disneyplus.com/fr-fr/browse/entity-9a136e06-852a-41bf-b71d-fa061cb43225',
-    'avengers endgame':'https://www.disneyplus.com/fr-fr/browse/entity-b39aa962-be56-4b09-a536-98617031717f',
-    'les eternels':'https://www.disneyplus.com/fr-fr/browse/entity-b042efa2-6650-48fd-bf35-ea285a5a5649',
-    'doctor strange':'https://www.disneyplus.com/fr-fr/browse/entity-43a741e8-2369-4577-9bec-ef94f4aaae0b',
-    'ant man':'https://www.disneyplus.com/fr-fr/browse/entity-af42798c-b9db-457f-b748-5e1f029c1ece',
-    'black widow':'https://www.disneyplus.com/fr-fr/browse/entity-d9cd6bd1-bcf8-4a3b-8f92-0fdd4f79ac08',
-    'shang chi':'https://www.disneyplus.com/fr-fr/browse/entity-92243dd0-bcfe-4365-ae76-1fa3cf1a2ab9',
-    'doctor strange in the multiverse of madness':'https://www.disneyplus.com/fr-fr/browse/entity-6fe6062c-2499-4f44-a48a-fc93f59cb504',
-    'moon knight':'https://www.disneyplus.com/fr-fr/browse/entity-330062c7-20c5-45e1-b6c5-e1e096055d75',
-    'loki':'https://www.disneyplus.com/fr-fr/browse/entity-8f8c5cbb-e5ba-4285-9e2c-86abcac9fd50'
-   };
-   const normalizedRequestedTitle=normalizeTitle(title);
-   const disneyKey=Object.keys(disneyShareLinks).find(key=>normalizedRequestedTitle===key||normalizedRequestedTitle.startsWith(key+' ')||key.startsWith(normalizedRequestedTitle+' '));
-   const disneyDirect=normalizedRequestedTitle.includes('captain america')&&normalizedRequestedTitle.includes('first avenger')?'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS':(disneyKey?disneyShareLinks[disneyKey]:'');
+  const disneyDirect=disneyDirectForTitle(title);
    const disneySearch='https://www.google.com/search?q='+encodeURIComponent('site:disneyplus.com/fr-fr '+title);
    const providerLink=p=>{
    const n=(p.provider_name||'').toLowerCase();
@@ -246,7 +218,7 @@ async function loadAvailability(button){
  finally{button.disabled=false;button.textContent=type==='tv'?'▶ Actualiser les offres':'▶ Actualiser les offres';}
 }
 function disneyDirectForTitle(title){
- const norm=s=>(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const norm=s=>(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const links={
   'captain america first avenger':'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS',
   'iron man':'https://www.disneyplus.com/fr-fr/browse/entity-0c520152-b81f-4c20-9310-003debd1947e',
