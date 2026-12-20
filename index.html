@@ -322,21 +322,14 @@ function disneyDirectForTitle(title){
   'ghost rider':'https://www.disneyplus.com/fr-fr/browse/entity-a64d36ff-5fdf-49d4-b73a-33eeffb11f09',
   'visionquest':'https://www.disneyplus.com/browse/entity-8744ec55-8d14-4631-99b4-c889a2d6013f'
  };
- const key=norm(title);
- if(key.includes('agents of s h i e l d')||key.includes('agents of shield'))return 'https://www.disneyplus.com/fr-fr/browse/entity-63516dff-91f8-4deb-b110-d22552f329cb';
- if(key.includes('captain america')&&key.includes('first avenger'))return links['captain america first avenger'];
- const matched=Object.keys(links).sort((a,b)=>b.length-a.length).find(k=>key===k||key.startsWith(k+' '));
- if(matched)return links[matched];
- const nonDisneySpiderMan=[
-  'spider man 2002','spider man 2 2004','spider man 3 2007',
-  'the amazing spider man 2012','the amazing spider man 2',
-  'spider man into the spider verse','spider man across the spider verse',
-  'venom 2018','venom let there be carnage','venom the last dance',
-  'morbius','madame web','kraven the hunter'
- ];
- if(nonDisneySpiderMan.includes(key))return '';
- const searchTitle=(title||'').replace(/\\s+[–-]\\s*Saison\\s+\\d+$/i,'').trim();
- return 'https://www.disneyplus.com/search?q='+encodeURIComponent(searchTitle);
+ let key=norm(title);
+ key=key.replace(/ saison \\d+$/,'').trim();
+ if(key.includes('agents of shield'))return links['agents of shield'];
+ if(key==='captain america first avenger')return links['captain america first avenger'];
+ const matched=links[key];
+ if(matched)return matched;
+ // Aucun lien direct inventé : les titres absents de la table restent sans bouton direct.
+ return '';
 }
 function renderCatalog(){
  const root=$('phases');
