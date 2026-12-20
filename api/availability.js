@@ -2,9 +2,9 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");
   if (req.method !== "GET") return res.status(405).json({ error: "Méthode non autorisée." });
 
-  const title = String(req.query.title || "").trim();
+  const requestedTitle = String(req.query.title || "").trim();
   const type = String(req.query.type || "movie");
-  if (!title || title.length > 180 || !["movie", "tv"].includes(type)) {
+  if (!requestedTitle || requestedTitle.length > 180 || !["movie", "tv"].includes(type)) {
     return res.status(400).json({ error: "Titre ou type invalide." });
   }
 
@@ -13,17 +13,48 @@ export default async function handler(req, res) {
 
   const headers = { Authorization: `Bearer ${token}`, accept: "application/json" };
   const base = "https://api.themoviedb.org/3";
-  const searchUrl = new URL(`${base}/search/${type}`);
-  searchUrl.searchParams.set("query", title);
-  searchUrl.searchParams.set("language", "fr-FR");
-  searchUrl.searchParams.set("include_adult", "false");
+  const normalize = (value) => String(value || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+  const yearMatch = requestedTitle.match(/\((19|20)\d{2}\)\s*$/);
+  const requestedYear = yearMatch ? yearMatch[0].replace(/\D/g, "") : null;
+  let searchTitle = requestedTitle
+    .replace(/\s*[–-]\s*Saison\s+\d+$/i, "")
+    .replace(/\s*\((19|20)\d{2}\)\s*$/, "")
+    .trim();
 
   try {
+    const searchUrl = new URL(`${base}/search/${type}`);
+    searchUrl.searchParams.set("query", searchTitle);
+    searchUrl.searchParams.set("language", "fr-FR");
+    searchUrl.searchParams.set("include_adult", "false");
+
     const searchResponse = await fetch(searchUrl, { headers });
     if (!searchResponse.ok) throw new Error(`TMDB recherche (${searchResponse.status})`);
     const searchData = await searchResponse.json();
-    const match = (searchData.results || [])[0];
-    if (!match) return res.status(200).json({ found: false, title, offers: null, link: null });
+    const wanted = normalize(searchTitle);
+    const candidates = (searchData.results || []).filter((item) => {
+      const names = [item.title, item.original_title, item.name, item.original_name]
+        .map(normalize).filter(Boolean);
+      if (!names.includes(wanted)) return false;
+      if (requestedYear) {
+        const date = item.release_date || item.first_air_date || "";
+        if (!date.startsWith(requestedYear)) return false;
+      }
+      return true;
+    });
+
+    // Ne jamais afficher les offres d'un résultat seulement approximatif.
+    const match = candidates[0];
+    if (!match) {
+      return res.status(200).json({
+        found: false,
+        title: requestedTitle,
+        reason: "Aucune correspondance exacte (titre et année) trouvée.",
+        offers: null,
+        link: null
+      });
+    }
 
     const providerResponse = await fetch(`${base}/${type}/${match.id}/watch/providers`, { headers });
     if (!providerResponse.ok) throw new Error(`TMDB disponibilités (${providerResponse.status})`);
@@ -37,8 +68,8 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       found: true,
-      title,
-      matchedTitle: match.title || match.name || title,
+      title: requestedTitle,
+      matchedTitle: match.title || match.name || requestedTitle,
       tmdbId: match.id,
       mediaType: type,
       link: fr?.link || `https://www.themoviedb.org/${type}/${match.id}/watch`,
