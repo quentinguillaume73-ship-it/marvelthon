@@ -220,6 +220,12 @@ async function loadAvailability(button){
 function disneyDirectForTitle(title){
  const norm=s=>(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const links={
+  'x men 2':'https://www.disneyplus.com/movies/x2/5VwEJ3Asxv5a',
+  'x men l affrontement final':'https://www.disneyplus.com/movies/x-men-the-last-stand/5pKcSSNWwwgW',
+  'x men origins wolverine':'https://www.disneyplus.com/movies/x-men-origins-wolverine/2jc0ZToOER1j',
+  'x men le commencement':'https://www.disneyplus.com/movies/x-men-first-class/15ELm1fiAfKq',
+  'wolverine le combat de l immortel':'https://www.disneyplus.com/movies/the-wolverine/3LERt74GSBkL',
+  'x men dark phoenix':'https://www.disneyplus.com/movies/x-men-dark-phoenix/3bCZz3EzlG6r',
   'captain america first avenger':'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS',
   'iron man':'https://www.disneyplus.com/fr-fr/browse/entity-0c520152-b81f-4c20-9310-003debd1947e',
   'iron man 2':'https://www.disneyplus.com/fr-fr/browse/entity-85c5529d-c053-4fa4-9957-4906eb5aedc6',
@@ -282,7 +288,17 @@ function disneyDirectForTitle(title){
  const key=norm(title);
  if(key.includes('captain america')&&key.includes('first avenger'))return links['captain america first avenger'];
  const matched=Object.keys(links).sort((a,b)=>b.length-a.length).find(k=>key===k||key.startsWith(k+' '));
- return matched?links[matched]:'';
+ if(matched)return links[matched];
+ const nonDisneySpiderMan=[
+  'spider man 2002','spider man 2 2004','spider man 3 2007',
+  'the amazing spider man 2012','the amazing spider man 2',
+  'spider man into the spider verse','spider man across the spider verse',
+  'venom 2018','venom let there be carnage','venom the last dance',
+  'morbius','madame web','kraven the hunter'
+ ];
+ if(nonDisneySpiderMan.includes(key))return '';
+ const searchTitle=(title||'').replace(/\\s+[–-]\\s*Saison\\s+\\d+$/i,'').trim();
+ return 'https://www.disneyplus.com/search?q='+encodeURIComponent(searchTitle);
 }
 function renderCatalog(){
  const root=$('phases');
