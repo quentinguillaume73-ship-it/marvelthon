@@ -175,7 +175,7 @@ async function loadAvailability(button){
  if(!box)return;
  button.disabled=true;button.textContent='Recherche des offres…';box.innerHTML='<small class="small">Vérification des disponibilités en France…</small>';
  try{
-  const cacheKey='marvelthon-offers-'+type+'-'+title;
+  const cacheKey='marvelthon-offers-v2-'+type+'-'+title;
   let data=null;
   try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved&&Date.now()-saved.at<12*60*60*1000)data=saved.data}catch{}
   if(!data){
