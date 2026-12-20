@@ -220,10 +220,10 @@ async function loadAvailability(button){
 function disneyDirectForTitle(title){
  const norm=s=>(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const links={
-  'x men 2':'https://www.disneyplus.com/movies/x2/5VwEJ3Asxv5a',
-  'x men l affrontement final':'https://www.disneyplus.com/movies/x-men-the-last-stand/5pKcSSNWwwgW',
+  'x men 2':'https://www.disneyplus.com/fr-fr/browse/entity-54748282-5bf7-496c-8db9-a9aa3b7f57ac',
+  'x men l affrontement final':'https://www.disneyplus.com/fr-fr/browse/entity-e0f6bbed-cea5-41c1-b787-478f21255898',
   'x men origins wolverine':'https://www.disneyplus.com/movies/x-men-origins-wolverine/2jc0ZToOER1j',
-  'x men le commencement':'https://www.disneyplus.com/movies/x-men-first-class/15ELm1fiAfKq',
+  'x men le commencement':'https://www.disneyplus.com/fr-fr/browse/entity-9f9e9ae3-88d8-467b-8969-28d253cc4687',
   'wolverine le combat de l immortel':'https://www.disneyplus.com/movies/the-wolverine/3LERt74GSBkL',
   'x men dark phoenix':'https://www.disneyplus.com/movies/x-men-dark-phoenix/3bCZz3EzlG6r',
   'captain america first avenger':'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS',
@@ -253,6 +253,13 @@ function disneyDirectForTitle(title){
   'l incroyable hulk':'https://www.disneyplus.com/fr-fr/browse/entity-30d00f7b-331a-4f43-b9e1-1989d39cb1a3',
   'hulk':'https://www.disneyplus.com/fr-fr/browse/entity-30d00f7b-331a-4f43-b9e1-1989d39cb1a3',
   'agents of shield':'https://www.disneyplus.com/fr-fr/browse/entity-63516dff-91f8-4deb-b110-d22552f329cb',
+  'daredevil':'https://www.disneyplus.com/fr-fr/browse/entity-b03f0bdc-ebd5-44df-a16a-1a180a88873a',
+  'the punisher':'https://www.disneyplus.com/fr-fr/browse/entity-bbe154ae-af21-49dd-8129-90077e61c991',
+  'jessica jones':'https://www.disneyplus.com/fr-fr/browse/entity-6e31f304-024a-41a2-97a5-5a7ced0345a8',
+  'luke cage':'https://www.disneyplus.com/fr-fr/browse/entity-0e8ba0c3-47da-44d4-bab5-1c6f5d6e61a0',
+  'iron fist':'https://www.disneyplus.com/fr-fr/browse/entity-d251acf8-4a1a-48d1-b3b7-d9513afeaac0',
+  'the defenders':'https://www.disneyplus.com/fr-fr/browse/entity-61687bed-4a66-4657-9252-df80ca1d1fbc',
+  'x men apocalypse':'https://www.disneyplus.com/fr-fr/browse/entity-3ea207ed-b92e-4e71-9ce6-5c0d8afd4265',
   'captain america the winter soldier':'https://www.disneyplus.com/browse/entity-ef333a5c-b855-4d3e-a7d9-d9e142b6dc7d',
   'avengers age of ultron':'https://www.disneyplus.com/browse/entity-42329b99-0953-4f1a-9420-a0dbf7733e95',
   'ant man and the wasp':'https://www.disneyplus.com/browse/entity-3533ca7b-e187-4bf5-a65c-7c903cd2d4ad',
