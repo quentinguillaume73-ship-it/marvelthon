@@ -185,8 +185,8 @@ async function loadAvailability(button){
   }
   if(!data.found){
    const direct=disneyDirectForTitle(title);
-   const google='https://www.google.com/search?q='+encodeURIComponent('site:disneyplus.com/fr-fr '+title);
-   box.innerHTML='<details class="availability-details"><summary style="cursor:pointer;list-style:none;padding:10px 0;font-weight:600;color:var(--accent,#c5a6ff)">Voir les disponibilités et les liens ▾</summary><div class="availability-details-content">'+(direct?'<div class="log"><span><b>Disney+ · lien direct</b><br><a class="availability-link" href="'+direct+'" rel="noopener">▶ Ouvrir sur Disney+</a></span></div>':'')+'<p class="small">Aucun résultat TMDB fiable pour ce titre. Les disponibilités n’ont pas pu être confirmées.</p><a class="availability-link" href="'+google+'" target="_blank" rel="noopener">Recherche Google ↗</a></div></details>';
+   const justWatch='https://www.justwatch.com/fr/recherche?q='+encodeURIComponent(title);
+   box.innerHTML='<details class="availability-details"><summary style="cursor:pointer;list-style:none;padding:10px 0;font-weight:600;color:var(--accent,#c5a6ff)">Voir les disponibilités et les liens ▾</summary><div class="availability-details-content">'+(direct?'<div class="log"><span><b>Disney+ · lien direct</b><br><a class="availability-link" href="'+direct+'" rel="noopener">▶ Ouvrir sur Disney+</a></span></div>':'')+'<p class="small">Aucun résultat TMDB fiable pour ce titre. Les disponibilités n’ont pas pu être confirmées automatiquement.</p><a class="availability-link" href="'+justWatch+'" target="_blank" rel="noopener">🔎 Rechercher ce titre sur JustWatch France ↗</a></div></details>';
    return;
   }
   const preferred=(state.platforms||[]).map(x=>x.toLowerCase());
