@@ -192,7 +192,7 @@ async function loadAvailability(button){
   const groups=[['Abonnement',sortProviders(data.offers?.flatrate)],['Gratuit / avec publicité',sortProviders([...(data.offers?.free||[]),...(data.offers?.ads||[])])],['Location',sortProviders(data.offers?.rent)],['Achat',sortProviders(data.offers?.buy)]];
   const normalizeTitle=s=>(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const disneyTitleLinks={
-   'captain america first avenger':'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS'
+   'captain america first avenger':'https://www.disneyplus.com/fr-FR/play/8e68c43a-117c-4f4d-b217-0db106a1a614'
   };
   const providerLink=p=>{
    const n=(p.provider_name||'').toLowerCase();
