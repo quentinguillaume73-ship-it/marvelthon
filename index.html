@@ -190,7 +190,22 @@ async function loadAvailability(button){
    const ar=rank(a),br=rank(b);return (ar<0?999:ar)-(br<0?999:br);
   });
   const groups=[['Abonnement',sortProviders(data.offers?.flatrate)],['Gratuit / avec publicité',sortProviders([...(data.offers?.free||[]),...(data.offers?.ads||[])])],['Location',sortProviders(data.offers?.rent)],['Achat',sortProviders(data.offers?.buy)]];
-  const rows=groups.filter(([label,list])=>list&&list.length).map(([label,list])=>'<div class="log"><span><b>'+label+'</b><br>'+list.map(p=>{const name=safe(p.provider_name),isPreferred=preferred.some(x=>((p.provider_name||'').toLowerCase().includes(x)||x.includes((p.provider_name||'').toLowerCase())));return name+(isPreferred?' ★ Prioritaire':'')}).join(', ')+'</span></div>').join('');
+  const providerLink=p=>{
+   const n=(p.provider_name||'').toLowerCase();
+   const links=[
+    {match:['disney'],app:'disneyplus://',web:'https://www.disneyplus.com/fr-fr'},
+    {match:['netflix'],app:'nflx://',web:'https://www.netflix.com/'},
+    {match:['amazon prime','prime video'],app:'aiv://',web:'https://www.primevideo.com/'},
+    {match:['apple tv'],app:'com.apple.tv://',web:'https://tv.apple.com/fr'},
+    {match:['max','hbo'],app:'wbdstreaming://',web:'https://www.max.com/'},
+    {match:['paramount'],app:'com.cbsvideo.app://',web:'https://www.paramountplus.com/'},
+    {match:['canal'],app:'https://www.canalplus.com/',web:'https://www.canalplus.com/'}
+   ].find(x=>x.match.some(k=>n.includes(k)));
+   if(!links)return '<span>'+safe(p.provider_name)+'</span>';
+   const label=safe(p.provider_name);
+   return '<a class="availability-link" style="display:inline" href="'+links.app+'" data-provider-fallback="'+links.web+'">'+label+' ↗</a>';
+  };
+  const rows=groups.filter(([label,list])=>list&&list.length).map(([label,list])=>'<div class="log"><span><b>'+label+'</b><br>'+list.map(p=>{const isPreferred=preferred.some(x=>((p.provider_name||'').toLowerCase().includes(x)||x.includes((p.provider_name||'').toLowerCase())));return providerLink(p)+(isPreferred?' ★ Prioritaire':'')}).join(', ')+'</span></div>').join('');
   box.innerHTML='<p class="small">Titre associé : <b>'+safe(data.matchedTitle||title)+'</b></p>'+(rows||'<p class="small">Aucune offre française répertoriée actuellement.</p>')+(data.link?'<a class="small availability-link" href="'+safe(data.link)+'" target="_blank" rel="noopener">Voir la fiche et les liens chez TMDB / JustWatch</a>':'')+'<p class="small">Disponibilités France · données JustWatch via TMDB.</p>';
  }catch(error){box.innerHTML='<p class="small">Impossible de récupérer les offres : '+safe(error.message)+'</p>';}
  finally{button.disabled=false;button.textContent=type==='tv'?'▶ Actualiser les offres':'▶ Actualiser les offres';}
@@ -215,6 +230,11 @@ function renderCatalog(){
  // Les clics sont gérés par délégation sur le catalogue pour rester fiables après chaque rafraîchissement.
 
  root.querySelectorAll('[data-availability-title]').forEach(b=>b.addEventListener('click',()=>loadAvailability(b)));
+ root.querySelectorAll('[data-provider-fallback]').forEach(a=>a.addEventListener('click',()=>{
+  const fallback=a.dataset.providerFallback;
+  const timer=setTimeout(()=>{if(!document.hidden)window.location.href=fallback;},900);
+  window.addEventListener('pagehide',()=>clearTimeout(timer),{once:true});
+ }));
  root.querySelectorAll('[data-movie]').forEach(e=>e.addEventListener('change',()=>{const t=e.dataset.movie;if(e.checked){state.done=[...state.done.filter(x=>x!==t),t];const today=toISO(new Date());if(!state.plans.some(p=>p.date===today&&p.title===t))state.plans.push({date:today,title:t});selectedDate=today;monthView=new Date(today+'T12:00:00');}else{state.done=state.done.filter(x=>x!==t);state.plans=state.plans.filter(p=>p.title!==t||p.date!==toISO(new Date()));}save()}));
  root.querySelectorAll('[data-episode]').forEach(e=>e.addEventListener('change',()=>{const t=e.dataset.episodeTitle,n=Number(e.dataset.episode),k=episodeKey(t,n);if(e.checked)state.episodes[k]=true;else delete state.episodes[k];const q=seasonInfo(t),count=episodeCount(q.series,q.season),allDone=Array.from({length:count},(_,j)=>isEpisodeDone(t,j+1)).every(Boolean);if(allDone&&!state.done.includes(t))state.done.push(t);if(!allDone)state.done=state.done.filter(x=>x!==t);save()}));
 }
