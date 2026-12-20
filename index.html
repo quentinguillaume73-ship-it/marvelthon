@@ -183,7 +183,12 @@ async function loadAvailability(button){
    const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Recherche indisponible');
    data=payload;localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),data}));
   }
-  if(!data.found){box.innerHTML='<p class="small">Aucun titre correspondant trouvé dans TMDB. Le résultat doit être vérifié.</p>';return;}
+  if(!data.found){
+   const direct=disneyDirectForTitle(title);
+   const google='https://www.google.com/search?q='+encodeURIComponent('site:disneyplus.com/fr-fr '+title);
+   box.innerHTML='<details class="availability-details"><summary style="cursor:pointer;list-style:none;padding:10px 0;font-weight:600;color:var(--accent,#c5a6ff)">Voir les disponibilités et les liens ▾</summary><div class="availability-details-content">'+(direct?'<div class="log"><span><b>Disney+ · lien direct</b><br><a class="availability-link" href="'+direct+'" rel="noopener">▶ Ouvrir sur Disney+</a></span></div>':'')+'<p class="small">Aucun résultat TMDB fiable pour ce titre. Les disponibilités n’ont pas pu être confirmées.</p><a class="availability-link" href="'+google+'" target="_blank" rel="noopener">Recherche Google ↗</a></div></details>';
+   return;
+  }
   const preferred=(state.platforms||[]).map(x=>x.toLowerCase());
   const sortProviders=list=>(list||[]).slice().sort((a,b)=>{
    const rank=p=>{const n=(p.provider_name||'').toLowerCase();return preferred.findIndex(x=>n===x||n.includes(x)||x.includes(n));};
@@ -260,7 +265,7 @@ function disneyDirectForTitle(title){
   'the incredible hulk':'https://www.disneyplus.com/fr-fr/browse/entity-30d00f7b-331a-4f43-b9e1-1989d39cb1a3',
   'l incroyable hulk':'https://www.disneyplus.com/fr-fr/browse/entity-30d00f7b-331a-4f43-b9e1-1989d39cb1a3',
   'hulk':'https://www.disneyplus.com/fr-fr/browse/entity-6e93b3e7-019b-4bc9-ba3c-42f9f9f6984f',
-  'hulk 2003':'https://www.disneyplus.com/fr-sx/browse/entity-6e93b3e7-019b-4bc9-ba3c-42f9f9f6984f',
+  'hulk 2003':'https://www.disneyplus.com/fr-fr/browse/entity-6e93b3e7-019b-4bc9-ba3c-42f9f9f6984f',
   'elektra':'https://www.disneyplus.com/browse/entity-7b72f10b-85ae-41bb-bb4b-53930414c490',
   'les 4 fantastiques':'https://www.disneyplus.com/fr-fr/browse/entity-d6592baa-0dc6-4549-a0cb-3b93a3b0e260',
   'les 4 fantastiques 2005':'https://www.disneyplus.com/fr-fr/browse/entity-d6592baa-0dc6-4549-a0cb-3b93a3b0e260',
