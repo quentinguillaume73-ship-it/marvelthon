@@ -191,9 +191,7 @@ async function loadAvailability(button){
   });
   const groups=[['Abonnement',sortProviders(data.offers?.flatrate)],['Gratuit / avec publicité',sortProviders([...(data.offers?.free||[]),...(data.offers?.ads||[])])],['Location',sortProviders(data.offers?.rent)],['Achat',sortProviders(data.offers?.buy)]];
   const normalizeTitle=s=>(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  const providerLink=p=>{
-   const n=(p.provider_name||'').toLowerCase();
-   const disneyShareLinks={
+  const disneyShareLinks={
     'captain america first avenger':'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS',
     'iron man':'https://www.disneyplus.com/fr-fr/browse/entity-0c520152-b81f-4c20-9310-003debd1947e',
     'iron man 2':'https://www.disneyplus.com/fr-fr/browse/entity-85c5529d-c053-4fa4-9957-4906eb5aedc6',
@@ -221,6 +219,11 @@ async function loadAvailability(button){
    const titleForMatch=(title||'').toLowerCase();
    const disneyDirect=(titleForMatch.includes('captain america')&&titleForMatch.includes('first avenger'))?'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS':disneyShareLinks[normalizeTitle(title)]||'';
    const disneySearch='https://www.google.com/search?q='+encodeURIComponent('site:disneyplus.com/fr-fr '+title);
+   if(disneyDirect&&!groups[0][1].some(p=>(p.provider_name||'').toLowerCase().includes('disney'))){
+    groups[0][1].push({provider_name:'Disney+'});
+   }
+   const providerLink=p=>{
+   const n=(p.provider_name||'').toLowerCase();
    if(n.includes('disney')){
     const directLink=disneyDirect||'';
     const directButton=directLink?'<a class="availability-link" style="display:block;width:fit-content;margin:6px 0 10px" href="'+directLink+'" rel="noopener">▶ Ouvrir sur Disney+</a>':'';
