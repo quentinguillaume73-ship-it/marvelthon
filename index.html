@@ -181,9 +181,10 @@ async function loadAvailability(button){
    const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Recherche indisponible');
    data=payload;localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),data}));
   }
-  const groups=[['Abonnement',data.offers?.flatrate],['Gratuit / avec publicité',data.offers?.free?.concat(data.offers?.ads||[])],['Location',data.offers?.rent],['Achat',data.offers?.buy]];
+  if(!data.found){box.innerHTML='<p class="small">Aucun titre correspondant trouvé dans TMDB. Le résultat doit être vérifié.</p>';return;}
+  const groups=[['Abonnement',data.offers?.flatrate],['Gratuit / avec publicité',[...(data.offers?.free||[]),...(data.offers?.ads||[])]],['Location',data.offers?.rent],['Achat',data.offers?.buy]];
   const rows=groups.filter(([label,list])=>list&&list.length).map(([label,list])=>'<div class="log"><span><b>'+label+'</b><br>'+list.map(p=>safe(p.provider_name)).join(', ')+'</span></div>').join('');
-  box.innerHTML=(rows||'<p class="small">Aucune offre française répertoriée actuellement.</p>')+(data.link?'<a class="small availability-link" href="'+safe(data.link)+'" target="_blank" rel="noopener">Voir la fiche et les liens chez TMDB / JustWatch</a>':'')+'<p class="small">Disponibilités France · données JustWatch via TMDB.</p>';
+  box.innerHTML='<p class="small">Titre associé : <b>'+safe(data.matchedTitle||title)+'</b></p>'+(rows||'<p class="small">Aucune offre française répertoriée actuellement.</p>')+(data.link?'<a class="small availability-link" href="'+safe(data.link)+'" target="_blank" rel="noopener">Voir la fiche et les liens chez TMDB / JustWatch</a>':'')+'<p class="small">Disponibilités France · données JustWatch via TMDB.</p>';
  }catch(error){box.innerHTML='<p class="small">Impossible de récupérer les offres : '+safe(error.message)+'</p>';}
  finally{button.disabled=false;button.textContent=type==='tv'?'▶ Actualiser les offres':'▶ Actualiser les offres';}
 }
