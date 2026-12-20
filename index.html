@@ -121,6 +121,8 @@ if(!Array.isArray(state.sessions))state.sessions=[];
 if(!state.episodes||typeof state.episodes!=='object')state.episodes={};
 if(!Array.isArray(state.plans))state.plans=[];
 if(!Array.isArray(state.platforms))state.platforms=[];
+// Préférence confirmée pour ce profil : Disney+ est l'abonnement prioritaire.
+if(state.platforms.length===0)state.platforms=['Disney+'];
 let monthView=new Date(new Date().getFullYear(),new Date().getMonth(),1,12),selectedDate=toISO(new Date()),selectedUniverse='Tous';
 const EPISODES={
 "Agent Carter":[8,8],"Agents of S.H.I.E.L.D.":[22,22,22,22,22,13,13],
@@ -182,8 +184,13 @@ async function loadAvailability(button){
    data=payload;localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),data}));
   }
   if(!data.found){box.innerHTML='<p class="small">Aucun titre correspondant trouvé dans TMDB. Le résultat doit être vérifié.</p>';return;}
-  const groups=[['Abonnement',data.offers?.flatrate],['Gratuit / avec publicité',[...(data.offers?.free||[]),...(data.offers?.ads||[])]],['Location',data.offers?.rent],['Achat',data.offers?.buy]];
-  const rows=groups.filter(([label,list])=>list&&list.length).map(([label,list])=>'<div class="log"><span><b>'+label+'</b><br>'+list.map(p=>safe(p.provider_name)).join(', ')+'</span></div>').join('');
+  const preferred=(state.platforms||[]).map(x=>x.toLowerCase());
+  const sortProviders=list=>(list||[]).slice().sort((a,b)=>{
+   const rank=p=>{const n=(p.provider_name||'').toLowerCase();return preferred.findIndex(x=>n===x||n.includes(x)||x.includes(n));};
+   const ar=rank(a),br=rank(b);return (ar<0?999:ar)-(br<0?999:br);
+  });
+  const groups=[['Abonnement',sortProviders(data.offers?.flatrate)],['Gratuit / avec publicité',sortProviders([...(data.offers?.free||[]),...(data.offers?.ads||[])])],['Location',sortProviders(data.offers?.rent)],['Achat',sortProviders(data.offers?.buy)]];
+  const rows=groups.filter(([label,list])=>list&&list.length).map(([label,list])=>'<div class="log"><span><b>'+label+'</b><br>'+list.map(p=>{const name=safe(p.provider_name),isPreferred=preferred.some(x=>((p.provider_name||'').toLowerCase().includes(x)||x.includes((p.provider_name||'').toLowerCase())));return name+(isPreferred?' ★ Prioritaire':'')}).join(', ')+'</span></div>').join('');
   box.innerHTML='<p class="small">Titre associé : <b>'+safe(data.matchedTitle||title)+'</b></p>'+(rows||'<p class="small">Aucune offre française répertoriée actuellement.</p>')+(data.link?'<a class="small availability-link" href="'+safe(data.link)+'" target="_blank" rel="noopener">Voir la fiche et les liens chez TMDB / JustWatch</a>':'')+'<p class="small">Disponibilités France · données JustWatch via TMDB.</p>';
  }catch(error){box.innerHTML='<p class="small">Impossible de récupérer les offres : '+safe(error.message)+'</p>';}
  finally{button.disabled=false;button.textContent=type==='tv'?'▶ Actualiser les offres':'▶ Actualiser les offres';}
