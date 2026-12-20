@@ -208,8 +208,8 @@ async function loadAvailability(button){
     return '<a class="availability-link" style="display:inline" href="'+url+'" target="_blank" rel="noopener">Rechercher sur Netflix ↗</a>';
    }
    if(n.includes('max')||n.includes('hbo')){
-    const url='https://www.max.com/search?q='+titleQuery;
-    return '<a class="availability-link" style="display:inline" href="'+url+'" target="_blank" rel="noopener">Rechercher sur HBO Max ↗</a>';
+    const url=data.link||('https://www.justwatch.com/fr/recherche?q='+titleQuery);
+    return '<a class="availability-link" style="display:inline" href="'+url+'" target="_blank" rel="noopener">Voir ce titre sur JustWatch ↗</a>';
    }
    const links=[
     {match:['amazon prime','prime video'],app:'aiv://',web:'https://www.primevideo.com/'},
