@@ -192,7 +192,7 @@ async function loadAvailability(button){
   const groups=[['Abonnement',sortProviders(data.offers?.flatrate)],['Gratuit / avec publicité',sortProviders([...(data.offers?.free||[]),...(data.offers?.ads||[])])],['Location',sortProviders(data.offers?.rent)],['Achat',sortProviders(data.offers?.buy)]];
   const normalizeTitle=s=>(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const disneyTitleLinks={
-   'captain america first avenger':'https://www.disneyplus.com/fr-FR/play/8e68c43a-117c-4f4d-b217-0db106a1a614'
+   'captain america first avenger':'https://www.disneyplus.com/fr-FR/browse/search'
   };
   const providerLink=p=>{
    const n=(p.provider_name||'').toLowerCase();
@@ -207,7 +207,7 @@ async function loadAvailability(button){
     {match:['canal'],app:'https://www.canalplus.com/',web:'https://www.canalplus.com/'}
    ].find(x=>x.match.some(k=>n.includes(k)));
    if(!links)return '<span>'+safe(p.provider_name)+'</span>';
-   const label=safe(p.provider_name);
+   const label=n.includes('disney')?'Rechercher sur Disney+':safe(p.provider_name);
    return '<a class="availability-link" style="display:inline" href="'+links.app+'" data-provider-fallback="'+links.web+'">'+label+' ↗</a>';
   };
   const rows=groups.filter(([label,list])=>list&&list.length).map(([label,list])=>'<div class="log"><span><b>'+label+'</b><br>'+list.map(p=>{const isPreferred=preferred.some(x=>((p.provider_name||'').toLowerCase().includes(x)||x.includes((p.provider_name||'').toLowerCase())));return providerLink(p)+(isPreferred?' ★ Prioritaire':'')}).join(', ')+'</span></div>').join('');
