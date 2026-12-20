@@ -191,14 +191,11 @@ async function loadAvailability(button){
   });
   const groups=[['Abonnement',sortProviders(data.offers?.flatrate)],['Gratuit / avec publicité',sortProviders([...(data.offers?.free||[]),...(data.offers?.ads||[])])],['Location',sortProviders(data.offers?.rent)],['Achat',sortProviders(data.offers?.buy)]];
   const normalizeTitle=s=>(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-  const disneyTitleLinks={
-   'captain america first avenger':'https://www.disneyplus.com/fr-FR/browse/search'
-  };
   const providerLink=p=>{
    const n=(p.provider_name||'').toLowerCase();
-   const disneyDirect=disneyTitleLinks[normalizeTitle(title)];
+   const disneySearch='https://www.google.com/search?q='+encodeURIComponent('site:disneyplus.com/fr-fr '+title);
    const links=[
-    {match:['disney'],app:disneyDirect||'disneyplus://',web:disneyDirect||'https://www.disneyplus.com/fr-fr'},
+    {match:['disney'],app:disneySearch,web:disneySearch},
     {match:['netflix'],app:'nflx://',web:'https://www.netflix.com/'},
     {match:['amazon prime','prime video'],app:'aiv://',web:'https://www.primevideo.com/'},
     {match:['apple tv'],app:'com.apple.tv://',web:'https://tv.apple.com/fr'},
