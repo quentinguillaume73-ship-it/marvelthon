@@ -194,7 +194,18 @@ async function loadAvailability(button){
   const providerLink=p=>{
    const n=(p.provider_name||'').toLowerCase();
    const disneyShareLinks={
-    'captain america first avenger':'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS'
+    'captain america first avenger':'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS',
+    'iron man':'https://www.disneyplus.com/fr-fr/browse/entity-0c520152-b81f-4c20-9310-003debd1947e',
+    'iron man 2':'https://www.disneyplus.com/fr-fr/browse/entity-85c5529d-c053-4fa4-9957-4906eb5aedc6',
+    'iron man 3':'https://www.disneyplus.com/fr-fr/browse/entity-e8569c2d-85ec-42a4-8811-b2618d494a40',
+    'thor':'https://www.disneyplus.com/fr-fr/browse/entity-479d41e3-8438-4ba4-b93d-8223220e069c',
+    'thor le monde des tenebres':'https://www.disneyplus.com/fr-fr/browse/entity-7c4f4e28-4152-4f64-90ec-8b7f682c33d4',
+    'avengers':'https://www.disneyplus.com/fr-fr/browse/entity-d2ab699b-67da-4906-a7a4-5bc542c953cf',
+    'les gardiens de la galaxie':'https://www.disneyplus.com/fr-fr/browse/entity-c9ee959b-7249-4a4c-9708-9ffd1ddb00f1',
+    'les gardiens de la galaxie vol 2':'https://www.disneyplus.com/fr-fr/browse/entity-9fcd7087-c151-49dc-aeb9-b2f9943fd4e6',
+    'black panther':'https://www.disneyplus.com/fr-fr/browse/entity-8904b1b5-da2c-4ff1-b389-dc81825559fd',
+    'thor ragnarok':'https://www.disneyplus.com/fr-fr/browse/entity-766280de-0c00-4781-a388-2c85c5b4e259',
+    'thor love and thunder':'https://www.disneyplus.com/fr-fr/browse/entity-0007d7a0-2515-411e-9294-2de6a7b8d00e'
    };
    const titleForMatch=(title||'').toLowerCase();
    const disneyDirect=(titleForMatch.includes('captain america')&&titleForMatch.includes('first avenger'))?'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS':disneyShareLinks[normalizeTitle(title)]||'';
