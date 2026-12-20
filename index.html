@@ -167,6 +167,26 @@ function totalUnits(){return all.reduce((n,x)=>{const s=seasonInfo(x.title);retu
 function completedUnits(){return all.reduce((n,x)=>{const s=seasonInfo(x.title);if(!s)return n+(state.done.includes(x.title)?1:0);let c=0;for(let i=1;i<=episodeCount(s.series,s.season);i++)if(isEpisodeDone(x.title,i))c++;return n+c},0)}
 function remainingMinutes(){return all.filter(x=>!state.done.includes(x.title)).reduce((a,x)=>a+(x.minutes||0),0)}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render();if(supabaseClient)saveCloudState().catch(e=>accountMessage(e.message||"Synchronisation impossible.","error"))}
+async function loadAvailability(button){
+ const title=button.dataset.availabilityTitle,type=button.dataset.availabilityType;
+ const box=button.parentElement.querySelector('[data-availability-result]');
+ if(!box)return;
+ button.disabled=true;button.textContent='Recherche des offres…';box.innerHTML='<small class="small">Vérification des disponibilités en France…</small>';
+ try{
+  const cacheKey='marvelthon-offers-'+type+'-'+title;
+  let data=null;
+  try{const saved=JSON.parse(localStorage.getItem(cacheKey)||'null');if(saved&&Date.now()-saved.at<12*60*60*1000)data=saved.data}catch{}
+  if(!data){
+   const response=await fetch('/api/availability?type='+encodeURIComponent(type)+'&title='+encodeURIComponent(title));
+   const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Recherche indisponible');
+   data=payload;localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),data}));
+  }
+  const groups=[['Abonnement',data.offers?.flatrate],['Gratuit / avec publicité',data.offers?.free?.concat(data.offers?.ads||[])],['Location',data.offers?.rent],['Achat',data.offers?.buy]];
+  const rows=groups.filter(([label,list])=>list&&list.length).map(([label,list])=>'<div class="log"><span><b>'+label+'</b><br>'+list.map(p=>safe(p.provider_name)).join(', ')+'</span></div>').join('');
+  box.innerHTML=(rows||'<p class="small">Aucune offre française répertoriée actuellement.</p>')+(data.link?'<a class="small availability-link" href="'+safe(data.link)+'" target="_blank" rel="noopener">Voir la fiche et les liens chez TMDB / JustWatch</a>':'')+'<p class="small">Disponibilités France · données JustWatch via TMDB.</p>';
+ }catch(error){box.innerHTML='<p class="small">Impossible de récupérer les offres : '+safe(error.message)+'</p>';}
+ finally{button.disabled=false;button.textContent=type==='tv'?'▶ Actualiser les offres':'▶ Actualiser les offres';}
+}
 function renderCatalog(){
  const root=$('phases');
  const visiblePhases=phases.filter(p=>selectedUniverse==='Tous'||p.universe===selectedUniverse);
@@ -175,17 +195,18 @@ function renderCatalog(){
   for(let i=0;i<items.length;){
    const info=seasonInfo(items[i].title);
    if(!info){
-    const x=items[i++];html+=`<div class="item ${state.done.includes(x.title)?'done':''}"><input type="checkbox" data-movie="${safe(x.title)}" ${state.done.includes(x.title)?'checked':''}><span><button type="button" class="catalog-title" data-plan-title="${safe(x.title)}">${safe(x.title)}</button><small class="small">${fmt(x.minutes)} · toucher le titre pour ajouter au calendrier</small><a class="small availability-link" href="${justWatchUrl(x.title)}" target="_blank" rel="noopener noreferrer">▶ Où regarder ? (France)</a></span></div>`;continue;
+    const x=items[i++];html+=`<div class="item ${state.done.includes(x.title)?'done':''}"><input type="checkbox" data-movie="${safe(x.title)}" ${state.done.includes(x.title)?'checked':''}><span><button type="button" class="catalog-title" data-plan-title="${safe(x.title)}">${safe(x.title)}</button><small class="small">${fmt(x.minutes)} · toucher le titre pour ajouter au calendrier</small><button type="button" class="btn availability-trigger" data-availability-title="${safe(x.title)}" data-availability-type="movie">▶ Où regarder ? (France)</button><div class="availability-result" data-availability-result="${safe(x.title)}"></div></span></div>`;continue;
    }
    const group=[];while(i<items.length){const q=seasonInfo(items[i].title);if(!q||q.series!==info.series)break;group.push(items[i++])}
    const total=group.reduce((a,x)=>{const q=seasonInfo(x.title);return a+episodeCount(q.series,q.season)},0);
    const done=group.reduce((a,x)=>{const q=seasonInfo(x.title);for(let n=1;n<=episodeCount(q.series,q.season);n++)if(isEpisodeDone(x.title,n))a++;return a},0);
-   html+=`<details class="series-card"><summary><b>${safe(info.series)}</b><span class="pill">${done}/${total} épisodes</span></summary><div class="series-content"><button type="button" class="btn" data-plan-title="${safe(info.series)}">＋ Ajouter cette série au calendrier</button>${group.map(x=>{const q=seasonInfo(x.title),count=episodeCount(q.series,q.season),seasonDone=Array.from({length:count},(_,j)=>isEpisodeDone(x.title,j+1)).filter(Boolean).length;return `<details class="season-card"><summary><b>Saison ${q.season}</b><span class="pill">${seasonDone}/${count}</span></summary><div class="episode-list">${Array.from({length:count},(_,j)=>{const n=j+1;return `<label class="episode-row"><input type="checkbox" data-episode-title="${safe(x.title)}" data-episode="${n}" ${isEpisodeDone(x.title,n)?'checked':''}><span>Épisode ${n}</span></label>`}).join('')}</div></details>`}).join('')}</div></details>`;
+   html+=`<details class="series-card"><summary><b>${safe(info.series)}</b><span class="pill">${done}/${total} épisodes</span></summary><div class="series-content"><button type="button" class="btn" data-plan-title="${safe(info.series)}">＋ Ajouter cette série au calendrier</button> <button type="button" class="btn availability-trigger" data-availability-title="${safe(info.series)}" data-availability-type="tv">▶ Où regarder cette série ? (France)</button><div class="availability-result" data-availability-result="${safe(info.series)}"></div>${group.map(x=>{const q=seasonInfo(x.title),count=episodeCount(q.series,q.season),seasonDone=Array.from({length:count},(_,j)=>isEpisodeDone(x.title,j+1)).filter(Boolean).length;return `<details class="season-card"><summary><b>Saison ${q.season}</b><span class="pill">${seasonDone}/${count}</span></summary><div class="episode-list">${Array.from({length:count},(_,j)=>{const n=j+1;return `<label class="episode-row"><input type="checkbox" data-episode-title="${safe(x.title)}" data-episode="${n}" ${isEpisodeDone(x.title,n)?'checked':''}><span>Épisode ${n}</span></label>`}).join('')}</div></details>`}).join('')}</div></details>`;
   }
   return `<div class="panel"><div class="between"><h2>${pi+1}. ${safe(p.name)}</h2><span class="pill">${items.filter(x=>{const q=seasonInfo(x.title);return q?Array.from({length:episodeCount(q.series,q.season)},(_,j)=>isEpisodeDone(x.title,j+1)).every(Boolean):state.done.includes(x.title)}).length}/${items.length}</span></div>${html}</div>`;
  }).join('');
  // Les clics sont gérés par délégation sur le catalogue pour rester fiables après chaque rafraîchissement.
 
+ root.querySelectorAll('[data-availability-title]').forEach(b=>b.addEventListener('click',()=>loadAvailability(b)));
  root.querySelectorAll('[data-movie]').forEach(e=>e.addEventListener('change',()=>{const t=e.dataset.movie;if(e.checked){state.done=[...state.done.filter(x=>x!==t),t];const today=toISO(new Date());if(!state.plans.some(p=>p.date===today&&p.title===t))state.plans.push({date:today,title:t});selectedDate=today;monthView=new Date(today+'T12:00:00');}else{state.done=state.done.filter(x=>x!==t);state.plans=state.plans.filter(p=>p.title!==t||p.date!==toISO(new Date()));}save()}));
  root.querySelectorAll('[data-episode]').forEach(e=>e.addEventListener('change',()=>{const t=e.dataset.episodeTitle,n=Number(e.dataset.episode),k=episodeKey(t,n);if(e.checked)state.episodes[k]=true;else delete state.episodes[k];const q=seasonInfo(t),count=episodeCount(q.series,q.season),allDone=Array.from({length:count},(_,j)=>isEpisodeDone(t,j+1)).every(Boolean);if(allDone&&!state.done.includes(t))state.done.push(t);if(!allDone)state.done=state.done.filter(x=>x!==t);save()}));
 }
