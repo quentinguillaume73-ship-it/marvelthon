@@ -216,8 +216,9 @@ async function loadAvailability(button){
     'moon knight':'https://www.disneyplus.com/fr-fr/browse/entity-330062c7-20c5-45e1-b6c5-e1e096055d75',
     'loki':'https://www.disneyplus.com/fr-fr/browse/entity-8f8c5cbb-e5ba-4285-9e2c-86abcac9fd50'
    };
-   const titleForMatch=(title||'').toLowerCase();
-   const disneyDirect=(titleForMatch.includes('captain america')&&titleForMatch.includes('first avenger'))?'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS':disneyShareLinks[normalizeTitle(title)]||'';
+   const normalizedRequestedTitle=normalizeTitle(title);
+   const disneyKey=Object.keys(disneyShareLinks).find(key=>normalizedRequestedTitle===key||normalizedRequestedTitle.startsWith(key+' ')||key.startsWith(normalizedRequestedTitle+' '));
+   const disneyDirect=normalizedRequestedTitle.includes('captain america')&&normalizedRequestedTitle.includes('first avenger')?'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS':(disneyKey?disneyShareLinks[disneyKey]:'');
    const disneySearch='https://www.google.com/search?q='+encodeURIComponent('site:disneyplus.com/fr-fr '+title);
    const providerLink=p=>{
    const n=(p.provider_name||'').toLowerCase();
@@ -239,7 +240,8 @@ async function loadAvailability(button){
   const rows=groups.filter(([label,list])=>list&&list.length).map(([label,list])=>'<div class="log"><span><b>'+label+'</b><br>'+list.map(p=>{const isPreferred=preferred.some(x=>((p.provider_name||'').toLowerCase().includes(x)||x.includes((p.provider_name||'').toLowerCase())));return providerLink(p)+(isPreferred?' ★ Prioritaire':'')}).join(', ')+'</span></div>').join('');
   const directDisneyUrl=disneyDirect;
   const directDisneyBlock=directDisneyUrl?'<div class="log"><span><b>Disney+ · lien direct</b><br><a class="availability-link" style="display:block;width:fit-content;margin:6px 0 10px" href="'+directDisneyUrl+'" rel="noopener">▶ Ouvrir sur Disney+</a><span class="small">Si le lien direct ne fonctionne pas :</span><br><a class="availability-link" style="display:inline-block;margin-top:4px;opacity:.78" href="'+disneySearch+'" target="_blank" rel="noopener">Recherche Google ↗</a></span></div>':'';
-  box.innerHTML='<p class="small">Titre associé : <b>'+safe(data.matchedTitle||title)+'</b></p>'+directDisneyBlock+(rows||'<p class="small">Aucune offre française répertoriée actuellement.</p>')+(data.link?'<a class="small availability-link" href="'+safe(data.link)+'" target="_blank" rel="noopener">Voir la fiche et les liens chez TMDB / JustWatch</a>':'')+'<p class="small">Disponibilités France · données JustWatch via TMDB.</p>';
+  const availabilityContent='<p class="small">Titre associé : <b>'+safe(data.matchedTitle||title)+'</b></p>'+directDisneyBlock+(rows||'<p class="small">Aucune offre française répertoriée actuellement.</p>')+(data.link?'<a class="small availability-link" href="'+safe(data.link)+'" target="_blank" rel="noopener">Voir la fiche et les liens chez TMDB / JustWatch</a>':'')+'<p class="small">Disponibilités France · données JustWatch via TMDB.</p>';
+  box.innerHTML='<details class="availability-details"><summary style="cursor:pointer;list-style:none;padding:10px 0;font-weight:600;color:var(--accent,#c5a6ff)">Voir les disponibilités et les liens ▾</summary><div class="availability-details-content">'+availabilityContent+'</div></details>';
  }catch(error){box.innerHTML='<p class="small">Impossible de récupérer les offres : '+safe(error.message)+'</p>';}
  finally{button.disabled=false;button.textContent=type==='tv'?'▶ Actualiser les offres':'▶ Actualiser les offres';}
 }
