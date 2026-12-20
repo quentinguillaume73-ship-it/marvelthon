@@ -196,7 +196,8 @@ async function loadAvailability(button){
    const disneyShareLinks={
     'captain america first avenger':'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS'
    };
-   const disneyDirect=disneyShareLinks[normalizeTitle(title)];
+   const normalizedTitle=normalizeTitle(title);
+   const disneyDirect=disneyShareLinks[normalizedTitle]||(normalizedTitle.includes('captain america')&&normalizedTitle.includes('first avenger')?'https://disneyplus.com/fr-FR/browse/entity-8e68c43a-117c-4f4d-b217-0db106a1a614?sharesource=iOS':'');
    const disneySearch='https://www.google.com/search?q='+encodeURIComponent('site:disneyplus.com/fr-fr '+title);
    if(n.includes('disney')){
     const directLink=disneyDirect||'';
