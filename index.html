@@ -202,11 +202,18 @@ async function loadAvailability(button){
    if(n.includes('disney')){
     return '<a class="availability-link" style="display:inline-block;opacity:.78" href="'+disneySearch+'" target="_blank" rel="noopener">Recherche Google ↗</a>';
    }
+   const titleQuery=encodeURIComponent(title);
+   if(n.includes('netflix')){
+    const url='https://www.netflix.com/search?q='+titleQuery;
+    return '<a class="availability-link" style="display:inline" href="'+url+'" target="_blank" rel="noopener">Rechercher sur Netflix ↗</a>';
+   }
+   if(n.includes('max')||n.includes('hbo')){
+    const url='https://www.max.com/search?q='+titleQuery;
+    return '<a class="availability-link" style="display:inline" href="'+url+'" target="_blank" rel="noopener">Rechercher sur HBO Max ↗</a>';
+   }
    const links=[
-    {match:['netflix'],app:'nflx://',web:'https://www.netflix.com/'},
     {match:['amazon prime','prime video'],app:'aiv://',web:'https://www.primevideo.com/'},
     {match:['apple tv'],app:'com.apple.tv://',web:'https://tv.apple.com/fr'},
-    {match:['max','hbo'],app:'wbdstreaming://',web:'https://www.max.com/'},
     {match:['paramount'],app:'com.cbsvideo.app://',web:'https://www.paramountplus.com/'},
     {match:['canal'],app:'https://www.canalplus.com/',web:'https://www.canalplus.com/'}
    ].find(x=>x.match.some(k=>n.includes(k)));
